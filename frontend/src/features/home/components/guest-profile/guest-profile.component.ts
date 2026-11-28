@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HomeProfileMetaComponent } from '../home-profile-meta/home-profile-meta.component';
 import { GameplayIconComponent } from '../../../shared/icon/gameplay-icon.component';
+import { HomeIconComponent } from '../../../shared/icon/home-icon.component';
 import { BottomNavComponent } from '../../../shared/bottom-nav/bottom-nav.component';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -14,6 +15,7 @@ import { AuthService } from '../../../../core/services/auth.service';
     CommonModule,
     HomeProfileMetaComponent,
     GameplayIconComponent,
+    HomeIconComponent,
     BottomNavComponent,
     ButtonComponent
   ],
@@ -49,6 +51,9 @@ export class GuestProfileComponent {
   /** Emitted when "Play as Guest" is clicked */
   readonly playAsGuest = output<void>();
 
+  /** Emitted when "Home" is clicked */
+  readonly home = output<void>();
+
   /** Emitted when "Maybe Later" is clicked (kept for backwards compatibility) */
   readonly maybeLater = output<void>();
 
@@ -76,6 +81,13 @@ export class GuestProfileComponent {
     this.playAsGuest.emit();
     if (!this.isModal()) {
       this.router.navigate(['/game']);
+    }
+  }
+
+  onHome(): void {
+    this.home.emit();
+    if (!this.isModal()) {
+      this.router.navigate(['/']);
     }
   }
 
