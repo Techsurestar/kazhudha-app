@@ -44,51 +44,51 @@ describe('RankProgressComponent & RankProgressionService', () => {
       const tiers = rankService.getTiers();
       expect(tiers.length).toBe(6);
       expect(tiers.map((t) => t.name)).toEqual([
+        'Novice',
         'Rookie',
         'Amateur',
-        'Skilled',
         'Expert',
         'Master',
         'Grandmaster'
       ]);
     });
 
-    it('should correctly calculate progress for 0 XP (initial Rookie)', () => {
+    it('should correctly calculate progress for 0 XP (initial Novice)', () => {
       const p = rankService.getProgress(0);
-      expect(p.currentRank.name).toBe('Rookie');
-      expect(p.nextRank?.name).toBe('Amateur');
+      expect(p.currentRank.name).toBe('Novice');
+      expect(p.nextRank?.name).toBe('Rookie');
       expect(p.currentXp).toBe(0);
       expect(p.tierMinXp).toBe(0);
-      expect(p.tierTargetXp).toBe(300);
+      expect(p.tierTargetXp).toBe(500);
       expect(p.progressPercentage).toBe(0);
-      expect(p.remainingXp).toBe(300);
+      expect(p.remainingXp).toBe(500);
       expect(p.isMaxRank).toBe(false);
     });
 
-    it('should correctly calculate progress for 150 XP (mockup state: 50% Rookie to Amateur)', () => {
+    it('should correctly calculate progress for 150 XP (initial state: 30% Novice to Rookie)', () => {
       const p = rankService.getProgress(150);
+      expect(p.currentRank.name).toBe('Novice');
+      expect(p.nextRank?.name).toBe('Rookie');
+      expect(p.currentXp).toBe(150);
+      expect(p.tierTargetXp).toBe(500);
+      expect(p.progressPercentage).toBe(30);
+      expect(p.remainingXp).toBe(350);
+      expect(p.isMaxRank).toBe(false);
+    });
+
+    it('should correctly transition to Rookie tier at 500 XP', () => {
+      const p = rankService.getProgress(500);
       expect(p.currentRank.name).toBe('Rookie');
       expect(p.nextRank?.name).toBe('Amateur');
-      expect(p.currentXp).toBe(150);
-      expect(p.tierTargetXp).toBe(300);
-      expect(p.progressPercentage).toBe(50);
-      expect(p.remainingXp).toBe(150);
-      expect(p.isMaxRank).toBe(false);
-    });
-
-    it('should correctly transition to Amateur tier at 300 XP', () => {
-      const p = rankService.getProgress(300);
-      expect(p.currentRank.name).toBe('Amateur');
-      expect(p.nextRank?.name).toBe('Skilled');
       expect(p.progressPercentage).toBe(0);
-      expect(p.remainingXp).toBe(400); // 700 - 300
+      expect(p.remainingXp).toBe(500); // 1000 - 500
     });
 
-    it('should correctly calculate progress for Skilled (700 XP)', () => {
-      const p = rankService.getProgress(700);
-      expect(p.currentRank.name).toBe('Skilled');
+    it('should correctly calculate progress for Amateur (1,000 XP)', () => {
+      const p = rankService.getProgress(1000);
+      expect(p.currentRank.name).toBe('Amateur');
       expect(p.nextRank?.name).toBe('Expert');
-      expect(p.remainingXp).toBe(800); // 1500 - 700
+      expect(p.remainingXp).toBe(500); // 1500 - 1000
     });
 
     it('should correctly calculate progress for Expert (1,500 XP)', () => {
@@ -115,19 +115,19 @@ describe('RankProgressComponent & RankProgressionService', () => {
     });
 
     it('should accurately return tier status (completed, current, locked)', () => {
-      const rookie = RANK_TIERS[0];
-      const amateur = RANK_TIERS[1];
-      const skilled = RANK_TIERS[2];
+      const novice = RANK_TIERS[0];
+      const rookie = RANK_TIERS[1];
+      const amateur = RANK_TIERS[2];
 
       // At 150 XP
-      expect(rankService.getTierStatus(rookie, 150)).toBe('current');
+      expect(rankService.getTierStatus(novice, 150)).toBe('current');
+      expect(rankService.getTierStatus(rookie, 150)).toBe('locked');
       expect(rankService.getTierStatus(amateur, 150)).toBe('locked');
-      expect(rankService.getTierStatus(skilled, 150)).toBe('locked');
 
-      // At 450 XP (Amateur)
-      expect(rankService.getTierStatus(rookie, 450)).toBe('completed');
-      expect(rankService.getTierStatus(amateur, 450)).toBe('current');
-      expect(rankService.getTierStatus(skilled, 450)).toBe('locked');
+      // At 750 XP (Rookie)
+      expect(rankService.getTierStatus(novice, 750)).toBe('completed');
+      expect(rankService.getTierStatus(rookie, 750)).toBe('current');
+      expect(rankService.getTierStatus(amateur, 750)).toBe('locked');
     });
   });
 
@@ -136,39 +136,39 @@ describe('RankProgressComponent & RankProgressionService', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should default to 150 XP, Player123, and Rookie matching the mockup when unprovided', () => {
+    it('should default to 150 XP, Player123, and Novice matching the initial state when unprovided', () => {
       expect(component.effectiveXp()).toBe(150);
       expect(component.effectiveDisplayName()).toBe('Player123');
-      expect(component.progress().currentRank.name).toBe('Rookie');
-      expect(component.progress().nextRank?.name).toBe('Amateur');
-      expect(component.progress().progressPercentage).toBe(50);
+      expect(component.progress().currentRank.name).toBe('Novice');
+      expect(component.progress().nextRank?.name).toBe('Rookie');
+      expect(component.progress().progressPercentage).toBe(30);
     });
 
     it('should render player display name and current rank pill in hero section', () => {
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).toContain('Player123');
-      expect(el.textContent).toContain('Rookie');
+      expect(el.textContent).toContain('Novice');
     });
 
-    it('should render level progress card with 50% and 150 XP to reach Amateur', () => {
+    it('should render level progress card with 30% and 350 XP to reach Rookie', () => {
       const el: HTMLElement = fixture.nativeElement;
+      expect(el.textContent).toContain('Novice');
       expect(el.textContent).toContain('Rookie');
-      expect(el.textContent).toContain('Amateur');
-      expect(el.textContent).toContain('150 XP / 300 XP');
-      expect(el.textContent).toContain('50%');
-      expect(el.textContent).toContain('150 XP to reach Amateur');
+      expect(el.textContent).toContain('150 XP / 500 XP');
+      expect(el.textContent).toContain('30%');
+      expect(el.textContent).toContain('350 XP to reach Rookie');
 
       const fill: HTMLElement | null = el.querySelector('.progress-fill');
       expect(fill).not.toBeNull();
-      expect(fill?.style.width).toBe('50%');
+      expect(fill?.style.width).toBe('30%');
     });
 
-    it('should display all 6 rank ladder levels and highlight Rookie as Current Rank', () => {
+    it('should display all 6 rank ladder levels and highlight Novice as Current Rank', () => {
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).toContain('Rank Levels');
+      expect(el.textContent).toContain('Novice');
       expect(el.textContent).toContain('Rookie');
       expect(el.textContent).toContain('Amateur');
-      expect(el.textContent).toContain('Skilled');
       expect(el.textContent).toContain('Expert');
       expect(el.textContent).toContain('Master');
       expect(el.textContent).toContain('Grandmaster');
@@ -186,13 +186,13 @@ describe('RankProgressComponent & RankProgressionService', () => {
 
       expect(component.effectiveXp()).toBe(850);
       expect(component.effectiveDisplayName()).toBe('VelsamyAce');
-      expect(component.progress().currentRank.name).toBe('Skilled');
-      expect(component.progress().nextRank?.name).toBe('Expert');
+      expect(component.progress().currentRank.name).toBe('Rookie');
+      expect(component.progress().nextRank?.name).toBe('Amateur');
 
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).toContain('VelsamyAce');
-      expect(el.textContent).toContain('Skilled');
-      expect(el.textContent).toContain('Expert');
+      expect(el.textContent).toContain('Rookie');
+      expect(el.textContent).toContain('Amateur');
     });
 
     it('should toggle XP Guide modal when "How to Earn XP?" card is clicked and close on dismissal', () => {

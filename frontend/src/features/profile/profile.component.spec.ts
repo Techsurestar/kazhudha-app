@@ -55,11 +55,11 @@ describe('ProfileComponent', () => {
     expect(el.querySelector('.kazhudha-header-badge')).toBeNull();
   });
 
-  it('should display default player name "Player123" and rank "Rookie"', () => {
+  it('should display default player name "Player123" and rank "Novice"', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.displayName()).toBe('Player123');
     expect(el.textContent).toContain('Player123');
-    expect(el.textContent).toContain('Rookie');
+    expect(el.textContent).toContain('Novice');
     expect(el.textContent).toContain('Joined Oct 27, 2026');
   });
 
@@ -141,6 +141,44 @@ describe('ProfileComponent', () => {
     // joined date mapped from created_at
     expect(component.joinedDate()).toBe('Joined Oct 27, 2026');
     expect(el.textContent).toContain('Joined Oct 27, 2026');
+
+    // rank mapped from XP (350 XP -> Novice)
+    expect(component.userRank()).toBe('Novice');
+    expect(el.textContent).toContain('Novice');
+  });
+
+  it('should display rank derived from accumulated XP as a view-only badge', async () => {
+    mockAuthService.currentUser.set({ id: 'usr-789' });
+    mockAuthService.client = {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({
+          data: {
+            id: 'usr-789',
+            username: 'MasterPlayer',
+            xp: 3200,
+            matches_played: 50,
+            matches_won: 30,
+            coins: 50000
+          },
+          error: null
+        })
+      })
+    };
+
+    await component.fetchProfile();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(component.userRank()).toBe('Master');
+    expect(el.textContent).toContain('Master');
+
+    // Verify it is a non-interactive view-only badge (div, not button)
+    const badge = el.querySelector('.inline-flex.items-center.rounded-full');
+    expect(badge).toBeTruthy();
+    expect(badge?.tagName.toLowerCase()).toBe('div');
+    expect(badge?.getAttribute('role')).toBeNull();
   });
 
   it('should map created_date from profiles table if present', async () => {
@@ -245,7 +283,7 @@ describe('ProfileComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Rank Progress');
-    expect(el.textContent).toContain('XP to reach Amateur');
+    expect(el.textContent).toContain('XP to reach Rookie');
     expect(el.textContent).toContain('My Avatars');
     expect(el.textContent).toContain('3 Unlocked');
     expect(el.textContent).toContain('Statistics');

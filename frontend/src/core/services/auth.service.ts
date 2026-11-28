@@ -9,6 +9,7 @@ export interface CachedProfile {
   id: string;
   username?: string | null;
   avatar_url?: string | null;
+  xp?: number | null;
 }
 
 export const PROFILE_CACHE_KEY = 'kazhudha_profile_cache';
@@ -148,7 +149,7 @@ export class AuthService implements OnDestroy {
     try {
       const { data, error } = await this.supabaseClient
         .from('profiles')
-        .select('id, username, avatar_url')
+        .select('id, username, avatar_url, xp')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -156,7 +157,8 @@ export class AuthService implements OnDestroy {
         const profile: CachedProfile = {
           id: data.id || user.id,
           username: data.username,
-          avatar_url: data.avatar_url
+          avatar_url: data.avatar_url,
+          xp: data.xp
         };
         this.setProfile(profile);
         return profile;

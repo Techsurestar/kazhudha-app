@@ -38,6 +38,7 @@ export interface ProfileRecord {
 
 export { resolveAvatarUrl } from '../../core/utils/avatar.util';
 import { resolveAvatarUrl } from '../../core/utils/avatar.util';
+import { calculateRankProgress } from '../rank-progress/services/rank-progression.service';
 
 @Component({
   selector: 'app-profile',
@@ -83,11 +84,11 @@ export class ProfileComponent implements OnInit {
   readonly selectedAvatarSrc = signal<string>('');
 
   /** Current Rank & Progress details (mapped from profiles table xp & level) */
-  readonly userRank = signal<string>('Rookie');
+  readonly userRank = signal<string>('Novice');
   readonly userLevel = signal<number>(1);
   readonly currentXp = signal<number>(0);
   readonly targetXp = signal<number>(500);
-  readonly nextRank = signal<string>('Amateur');
+  readonly nextRank = signal<string>('Rookie');
   readonly unlockedAvatarsCount = signal<number>(3);
   readonly hasUnclaimedAchievements = signal<boolean>(true);
 
@@ -253,13 +254,17 @@ export class ProfileComponent implements OnInit {
           this.profileCreatedAt.set(createdDate);
         }
 
-        // 7. xp & level mapping
-        if (typeof data.xp === 'number') {
-          this.currentXp.set(data.xp);
-        }
+        // 7. xp & rank mapping (aligned with new Rank Progression system)
+        const xp = typeof data.xp === 'number' ? data.xp : 0;
+        this.currentXp.set(xp);
+
+        const rankProgress = calculateRankProgress(xp);
+        this.userRank.set(rankProgress.currentRank.name);
+        this.targetXp.set(rankProgress.tierTargetXp);
+        this.nextRank.set(rankProgress.nextRank ? rankProgress.nextRank.name : 'Max Rank');
+
         if (typeof data.level === 'number') {
           this.userLevel.set(data.level);
-          this.userRank.set(data.level > 1 ? `Level ${data.level}` : 'Rookie');
         }
       }
     } catch (err) {

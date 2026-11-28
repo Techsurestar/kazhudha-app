@@ -2,6 +2,8 @@ import { Component, ChangeDetectionStrategy, input, output, computed, inject, si
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../core/services/auth.service';
 import { resolveAvatarUrl } from '../../../../core/utils/avatar.util';
+import { calculateRankProgress } from '../../../rank-progress/services/rank-progression.service';
+import { UserRankProgress } from '../../../rank-progress/models/rank-progress.model';
 
 @Component({
   selector: 'app-home-profile-meta, home-profile-meta',
@@ -17,6 +19,11 @@ export class HomeProfileMetaComponent implements OnInit {
   /** Loaded profile data from Supabase profiles table for logged-in user */
   readonly profileUsername = signal<string>('');
   readonly profileAvatarUrl = signal<string>('');
+  readonly profileXp = signal<number>(0);
+
+  /** Optional inputs for manual override, testing or previewing */
+  readonly xp = input<number | undefined>(undefined);
+  readonly showRankProgress = input<boolean | undefined>(undefined);
 
   /** Player display name (defaults to 'Guest Player') */
   readonly playerName = input<string>('Guest Player');
@@ -30,6 +37,34 @@ export class HomeProfileMetaComponent implements OnInit {
   private get currentUser(): any {
     return typeof this.authService?.currentUser === 'function' ? this.authService.currentUser() : null;
   }
+
+  /** Determines whether the logged-in user state (and rank progress badge) should be displayed */
+  readonly isUserLoggedIn = computed<boolean>(() => {
+    const override = this.showRankProgress();
+    if (typeof override === 'boolean') {
+      return override;
+    }
+    return this.isAuthenticated;
+  });
+
+  /** Effective XP resolved from input property or database profile record */
+  readonly effectiveXp = computed<number>(() => {
+    const inputXp = this.xp();
+    if (typeof inputXp === 'number') {
+      return inputXp;
+    }
+    return this.profileXp();
+  });
+
+  /** Dynamic rank progress derived from effective XP */
+  readonly rankProgress = computed<UserRankProgress>(() => {
+    return calculateRankProgress(this.effectiveXp());
+  });
+
+  /** Current rank name aligned with profile page */
+  readonly userRank = computed<string>(() => {
+    return this.rankProgress().currentRank.name;
+  });
 
   readonly displayName = computed(() => {
     // For logged-in user: wire strictly to profiles table username (never Google info)
@@ -116,6 +151,7 @@ export class HomeProfileMetaComponent implements OnInit {
       } else {
         this.profileUsername.set('');
         this.profileAvatarUrl.set('');
+        this.profileXp.set(0);
       }
     });
   }
@@ -129,6 +165,9 @@ export class HomeProfileMetaComponent implements OnInit {
         }
         if (p.avatar_url && !this.profileAvatarUrl()) {
           this.profileAvatarUrl.set(p.avatar_url);
+        }
+        if (typeof p.xp === 'number' && this.profileXp() === 0) {
+          this.profileXp.set(p.xp);
         }
       }
     }
@@ -153,7 +192,7 @@ export class HomeProfileMetaComponent implements OnInit {
     try {
       const { data, error } = await client
         .from('profiles')
-        .select('username, avatar_url')
+        .select('username, avatar_url, xp')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -169,11 +208,15 @@ export class HomeProfileMetaComponent implements OnInit {
         if (data.avatar_url) {
           this.profileAvatarUrl.set(data.avatar_url);
         }
+        if (typeof data.xp === 'number') {
+          this.profileXp.set(data.xp);
+        }
         if (this.authService && typeof (this.authService as any).setProfile === 'function') {
           (this.authService as any).setProfile({
             id: user.id,
             username: data.username,
-            avatar_url: data.avatar_url
+            avatar_url: data.avatar_url,
+            xp: data.xp
           });
         }
       }

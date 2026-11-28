@@ -145,7 +145,8 @@ describe('HomeProfileMetaComponent', () => {
             maybeSingle: vi.fn().mockResolvedValue({
               data: {
                 username: 'GoldenFalcon99',
-                avatar_url: 'avatar.jpeg'
+                avatar_url: 'avatar.jpeg',
+                xp: 750
               },
               error: null
             })
@@ -187,7 +188,7 @@ describe('HomeProfileMetaComponent', () => {
         select: vi.fn().mockReturnThis(),
         eq: vi.fn().mockReturnThis(),
         maybeSingle: vi.fn().mockResolvedValue({
-          data: { username: '', avatar_url: null },
+          data: { username: '', avatar_url: null, xp: 0 },
           error: null
         })
       });
@@ -196,6 +197,27 @@ describe('HomeProfileMetaComponent', () => {
       loggedInFixture.detectChanges();
 
       expect(loggedInComponent.displayName()).toBe('Player123');
+    });
+
+    it('should display read-only rank badge matching profile page in place of Online badge when user is logged in', () => {
+      const el = loggedInFixture.nativeElement as HTMLElement;
+      expect(el.textContent).not.toContain('Guest Mode');
+      expect(el.textContent).not.toContain('Online');
+
+      const rankBadge = el.querySelector('.inline-flex.items-center.rounded-full');
+      expect(rankBadge).not.toBeNull();
+      expect(rankBadge?.textContent).toContain('Rookie');
+      expect(rankBadge?.tagName.toLowerCase()).toBe('div');
+      expect(rankBadge?.getAttribute('role')).toBeNull();
+    });
+
+    it('should update rank badge when custom xp input is passed', () => {
+      loggedInFixture.componentRef.setInput('xp', 1200);
+      loggedInFixture.detectChanges();
+
+      const el = loggedInFixture.nativeElement as HTMLElement;
+      const rankBadge = el.querySelector('.inline-flex.items-center.rounded-full');
+      expect(rankBadge?.textContent).toContain('Amateur');
     });
   });
 });
