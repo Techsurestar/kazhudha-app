@@ -16,6 +16,7 @@ import { LeaderboardAvatarComponent } from './components/leaderboard-avatar/lead
 import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
 import { LeaderboardService } from './services/leaderboard.service';
 import { AuthService } from '../../core/services/auth.service';
+import { calculateRankProgress } from '../rank-progress/services/rank-progression.service';
 import type {
   LeaderboardPeriod,
   LeaderboardPlayer,
@@ -61,7 +62,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.leaderboardService.getLeaderboardData('all-time', 1, 10)
   );
 
-  /** Top 3 players on podium */
+  /** Top 3 players */
   readonly topThree = computed(() => this.leaderboardData().topThree);
 
   /** Rank 1, 2, 3 individual players */
@@ -69,11 +70,59 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   readonly rankTwoPlayer = computed(() => this.topThree()[1] ?? null);
   readonly rankThreePlayer = computed(() => this.topThree()[2] ?? null);
 
+  /**
+   * Helper method to resolve the rank tier crown asset URL for a player
+   */
+  getCrownUrl(player: LeaderboardPlayer | null): string | undefined {
+    if (!player) return undefined;
+    if (player.crownUrl) return player.crownUrl;
+    const xp = player.xp ?? player.points ?? 0;
+    const progress = calculateRankProgress(xp);
+    return `/assets/${progress.currentRank.id}_crown.webp`;
+  }
+
   /** Players on the table list */
   readonly pagePlayers = computed(() => this.leaderboardData().pagePlayers);
 
   /** Current user row */
   readonly currentUser = computed(() => this.leaderboardData().currentUser);
+
+  /**
+   * Helper method to determine if a given player row corresponds to the current user
+   */
+  isCurrentUser(player: LeaderboardPlayer): boolean {
+    if (!this.authService.isAuthenticated()) return false;
+    const user = this.currentUser();
+    if (!user) return false;
+    return !!(
+      player.isCurrentUser ||
+      (user.id && player.id === user.id) ||
+      (user.username && player.username === user.username) ||
+      player.rank === user.rank
+    );
+  }
+
+  /**
+   * Checks if the current user's position is already displayed on the current page.
+   * If true, the separate highlighted row at the bottom is suppressed.
+   */
+  readonly isCurrentUserInPage = computed(() => {
+    if (!this.authService.isAuthenticated()) return true;
+    const user = this.currentUser();
+    if (!user) return false;
+
+    // Check if the user is present in the current page's table rows
+    const inTable = this.pagePlayers().some((p) => this.isCurrentUser(p));
+    if (inTable) return true;
+
+    // Check if the user is in the top 3 on page 1
+    if (this.currentPage() === 1) {
+      const inTopThree = this.topThree().some((p) => this.isCurrentUser(p));
+      if (inTopThree) return true;
+    }
+
+    return false;
+  });
 
   /** Visible pagination numbers */
   readonly paginationPages = [1, 2, 3, 4, 5];
@@ -129,10 +178,6 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
   prevPage(): void {
     this.setPage(this.currentPage() - 1);
-  }
-
-  goBack(): void {
-    this.router.navigate(['/']);
   }
 
   openInfoModal(): void {

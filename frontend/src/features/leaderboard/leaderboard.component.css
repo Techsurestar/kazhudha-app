@@ -40,34 +40,7 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* 3D Metallic Podium Steps */
-.podium-step-1 {
-  height: 58px;
-  background: linear-gradient(180deg, #d4a329 0%, #aa771c 45%, #573706 100%);
-  border-top: 2px solid #fef08a;
-  box-shadow: 
-    0 12px 28px rgba(0, 0, 0, 0.8),
-    inset 0 1px 2px rgba(255, 255, 255, 0.4),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.6);
-}
 
-.podium-step-2 {
-  height: 46px;
-  background: linear-gradient(180deg, #64748b 0%, #334155 45%, #1e293b 100%);
-  border-top: 2px solid #e2e8f0;
-  box-shadow: 
-    0 10px 22px rgba(0, 0, 0, 0.75),
-    inset 0 1px 2px rgba(255, 255, 255, 0.3);
-}
-
-.podium-step-3 {
-  height: 38px;
-  background: linear-gradient(180deg, #b45309 0%, #78350f 45%, #451a03 100%);
-  border-top: 2px solid #f59e0b;
-  box-shadow: 
-    0 8px 18px rgba(0, 0, 0, 0.75),
-    inset 0 1px 2px rgba(255, 255, 255, 0.25);
-}
 
 /* Rankings Table Surface */
 .rankings-table-card {

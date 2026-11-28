@@ -5,6 +5,7 @@ import { Observable, of, from } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
+import { calculateRankProgress } from '../../rank-progress/services/rank-progression.service';
 import type {
   LeaderboardPeriod,
   LeaderboardPlayer,
@@ -169,6 +170,7 @@ export class LeaderboardService {
       username: string;
       points: number;
       avatarUrl: string;
+      xp?: number;
       isCurrentUser: boolean;
       userBadge?: string;
       isRealUser: boolean;
@@ -194,6 +196,7 @@ export class LeaderboardService {
         username: resolvedName,
         points: pts,
         avatarUrl: resolvedAvatar,
+        xp: Number(p.xp || 0),
         isCurrentUser: isCurrent,
         userBadge: isCurrent ? 'You' : undefined,
         isRealUser: true,
@@ -237,17 +240,17 @@ export class LeaderboardService {
 
     if (!hasRealData) {
       // Empty DB / Offline Fallback (Tier 3): use showcase mockup roster
-      const baseRoster: Array<{ name: string; pts: number }> = [
-        { name: 'RoyalDonkey47', pts: 1240 },
-        { name: 'LuckyAce98', pts: 1080 },
-        { name: 'CardMaster21', pts: 940 },
-        { name: 'CleverKazhudha19', pts: 810 },
-        { name: 'JollyJack56', pts: 770 },
-        { name: 'MightyDealer88', pts: 730 },
-        { name: 'GoldenCard73', pts: 690 },
-        { name: 'SneakyDonkey33', pts: 650 },
-        { name: 'AceBlaster55', pts: 610 },
-        { name: 'TurboDonkey11', pts: 580 },
+      const baseRoster: Array<{ name: string; pts: number; xp: number }> = [
+        { name: 'RoyalDonkey47', pts: 1240, xp: 5200 },
+        { name: 'LuckyAce98', pts: 1080, xp: 3600 },
+        { name: 'CardMaster21', pts: 940, xp: 2200 },
+        { name: 'CleverKazhudha19', pts: 810, xp: 1800 },
+        { name: 'JollyJack56', pts: 770, xp: 1400 },
+        { name: 'MightyDealer88', pts: 730, xp: 1200 },
+        { name: 'GoldenCard73', pts: 690, xp: 950 },
+        { name: 'SneakyDonkey33', pts: 650, xp: 850 },
+        { name: 'AceBlaster55', pts: 610, xp: 750 },
+        { name: 'TurboDonkey11', pts: 580, xp: 650 },
       ];
 
       const extraNames = [
@@ -263,6 +266,7 @@ export class LeaderboardService {
           username: item.name,
           points: Math.round(item.pts * periodMult),
           avatarUrl: '/avatar/avatar.jpeg',
+          xp: item.xp,
           isCurrentUser: false,
           isRealUser: false,
         });
@@ -276,6 +280,7 @@ export class LeaderboardService {
           username: `${extraNames[nameIdx]}${r}`,
           points: currentScore,
           avatarUrl: '/avatar/avatar.jpeg',
+          xp: currentScore * 2,
           isCurrentUser: false,
           isRealUser: false,
         });
@@ -295,16 +300,23 @@ export class LeaderboardService {
     ];
 
     // Assign final ranks and accessories
-    const rankedPlayers: LeaderboardPlayer[] = sortedList.map((item, idx) => ({
-      rank: idx + 1,
-      id: item.id,
-      username: item.username,
-      points: item.points,
-      avatarUrl: item.avatarUrl,
-      accessoryType: rankAccessories[idx] || 'sunglasses',
-      isCurrentUser: item.isCurrentUser,
-      userBadge: item.userBadge,
-    }));
+    const rankedPlayers: LeaderboardPlayer[] = sortedList.map((item, idx) => {
+      const xp = item.xp ?? Math.max(100, item.points * 3);
+      const progress = calculateRankProgress(xp);
+      const crownUrl = `/assets/${progress.currentRank.id}_crown.webp`;
+      return {
+        rank: idx + 1,
+        id: item.id,
+        username: item.username,
+        points: item.points,
+        avatarUrl: item.avatarUrl,
+        xp,
+        crownUrl,
+        accessoryType: rankAccessories[idx] || 'sunglasses',
+        isCurrentUser: item.isCurrentUser,
+        userBadge: item.userBadge,
+      };
+    });
 
     const totalPlayers = rankedPlayers.length;
     const totalPages = Math.max(1, Math.ceil(totalPlayers / pageSize));
@@ -312,12 +324,16 @@ export class LeaderboardService {
 
     let currentUser = rankedPlayers.find((p) => p.isCurrentUser);
     if (!currentUser) {
+      const userXp = 750;
+      const userProgress = calculateRankProgress(userXp);
       currentUser = {
         rank: hasRealData ? totalPlayers + 1 : 25,
         id: currentUserId || 'guest-current-user',
         username: this.authService.displayName() || (currentUserId ? 'Player' : 'Guest Player'),
         points: hasRealData ? 0 : Math.round(320 * periodMult),
         avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.jpeg',
+        xp: userXp,
+        crownUrl: `/assets/${userProgress.currentRank.id}_crown.webp`,
         accessoryType: 'sunglasses',
         isCurrentUser: true,
         userBadge: 'You',

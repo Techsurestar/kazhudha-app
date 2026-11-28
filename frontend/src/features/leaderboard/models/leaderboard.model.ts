@@ -22,6 +22,8 @@ export interface LeaderboardPlayer {
   userBadge?: string;
   level?: number;
   winRate?: string;
+  xp?: number;
+  crownUrl?: string;
 }
 
 export interface LeaderboardPageResult {

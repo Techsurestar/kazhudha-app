@@ -1,4 +1,4 @@
-<div class="felt-texture min-h-[100dvh] max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+<div class="felt-texture h-full h-[100dvh] max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
 
   <!-- Background Watermark Playing Cards -->
   <!-- Top Left - Ace of Spades -->
@@ -32,48 +32,12 @@
   <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden">
 
     <!-- Scrollable Content Viewport -->
-    <div class="flex-1 flex flex-col overflow-y-auto px-3.5 pt-2 pb-1 custom-scrollbar">
+    <div class="flex-1 flex flex-col overflow-y-auto min-h-0 px-3.5 pt-2 pb-1 custom-scrollbar">
 
       <!-- 1. Top Header Bar -->
-      <header class="flex items-center justify-between py-1.5 flex-shrink-0 relative">
-        <!-- Left: Back Button -->
-        <button type="button"
-                (click)="goBack()"
-                class="p-1 -ml-1 text-white hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none z-10"
-                aria-label="Back to home">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-        </button>
-
-        <!-- Center: Trophy, Laurels & Title Group -->
-        <div class="flex flex-col items-center justify-center text-center flex-1 -mt-0.5">
-          <div class="flex items-center justify-center space-x-2">
-            <!-- Left Laurel Branch -->
-            <svg class="w-5 h-5 text-amber-400 drop-shadow-[0_0_6px_rgba(245,197,24,0.6)]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.5 2 2 6.5 2 12c0 2.2.7 4.2 2 5.8l1.4-1.4C4.5 15 4 13.6 4 12c0-4.4 3.6-8 8-8s8 3.6 8 8c0 1.6-.5 3-1.4 4.4l1.4 1.4c1.3-1.6 2-3.6 2-5.8 0-5.5-4.5-10-10-10z" opacity="0.3" />
-              <path d="M7.5 15.5c-1-1.2-1.5-2.7-1.5-4.3 0-3.2 2.6-5.8 5.8-5.8.4 0 .7 0 1.1.1l-1.6 1.6c-.9.9-1.4 2.2-1.4 3.5 0 .8.2 1.6.6 2.3l-3 2.6z" />
-              <path d="M4 11c0-1.5.5-2.9 1.4-4.1l2.1 2.1c-.3.6-.5 1.3-.5 2 0 1.1.4 2.1 1.2 2.9l-2.2 2.2C4.8 14.7 4 12.9 4 11z" />
-            </svg>
-
-            <!-- 3D Golden Trophy Asset -->
-            <div class="relative w-7 h-7 flex items-center justify-center">
-              <img src="/assets/trophy.webp"
-                   alt="Trophy"
-                   class="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(245,197,24,0.8)] select-none"
-                   (error)="$any($event.target).style.display='none'" />
-              <span class="text-xl select-none absolute" style="display: none;" [style.display]="'none'">🏆</span>
-            </div>
-
-            <!-- Right Laurel Branch (Mirrored) -->
-            <svg class="w-5 h-5 text-amber-400 drop-shadow-[0_0_6px_rgba(245,197,24,0.6)] scale-x-[-1]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.5 2 2 6.5 2 12c0 2.2.7 4.2 2 5.8l1.4-1.4C4.5 15 4 13.6 4 12c0-4.4 3.6-8 8-8s8 3.6 8 8c0 1.6-.5 3-1.4 4.4l1.4 1.4c1.3-1.6 2-3.6 2-5.8 0-5.5-4.5-10-10-10z" opacity="0.3" />
-              <path d="M7.5 15.5c-1-1.2-1.5-2.7-1.5-4.3 0-3.2 2.6-5.8 5.8-5.8.4 0 .7 0 1.1.1l-1.6 1.6c-.9.9-1.4 2.2-1.4 3.5 0 .8.2 1.6.6 2.3l-3 2.6z" />
-              <path d="M4 11c0-1.5.5-2.9 1.4-4.1l2.1 2.1c-.3.6-.5 1.3-.5 2 0 1.1.4 2.1 1.2 2.9l-2.2 2.2C4.8 14.7 4 12.9 4 11z" />
-            </svg>
-          </div>
-
+      <header class="flex items-center justify-center py-1.5 flex-shrink-0 relative">
+        <!-- Center: Title Group -->
+        <div class="flex flex-col items-center justify-center text-center -mt-0.5">
           <!-- Main Heading -->
           <h1 class="text-xl sm:text-2xl font-black tracking-tight gold-metallic-text leading-tight mt-0.5">
             Leaderboard
@@ -88,7 +52,7 @@
         <!-- Right: Info Button -->
         <button type="button"
                 (click)="openInfoModal()"
-                class="p-1 -mr-1 text-slate-300 hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none z-10"
+                class="absolute right-0 p-1 text-slate-300 hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none z-10"
                 aria-label="Leaderboard Information">
           <info-icon [size]="22" />
         </button>
@@ -123,109 +87,102 @@
         </div>
       </section>
 
-      <!-- 3. Top 3 Podium Section -->
-      <section class="mt-4 sm:mt-5 flex-shrink-0 relative" aria-label="Top 3 Podium">
+      <!-- 3. Top 3 Players Section -->
+      <section class="mt-2 sm:mt-5 mb-2 flex-shrink-0 relative" aria-label="Top 3 Players">
         <!-- Radial Backlight Glow behind Champion -->
         <div class="absolute inset-x-0 top-6 bottom-0 flex justify-center pointer-events-none">
-          <div class="w-56 h-44 rounded-full bg-[radial-gradient(circle,rgba(245,197,24,0.22)_0%,transparent_70%)] blur-md"></div>
+          <div class="w-56 h-44 rounded-full bg-[radial-gradient(circle,rgba(245,197,24,0.18)_0%,transparent_70%)] blur-md"></div>
         </div>
 
-        <!-- 3 Pedestals Row: Rank 2 (Left), Rank 1 (Center), Rank 3 (Right) -->
-        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 items-end justify-center pt-2 relative z-10">
+        <!-- 3 Positions Row: Rank 2 (Left), Rank 1 (Center), Rank 3 (Right) -->
+        <div class="grid grid-cols-3 gap-1 sm:gap-2 items-end justify-center pt-6 pb-1 relative z-10">
 
-          <!-- Rank 2: LuckyAce98 (Left Pedestal) -->
+          <!-- Rank 2: LuckyAce98 (Left) -->
           @if (rankTwoPlayer(); as p2) {
             <div class="flex flex-col items-center text-center">
               <!-- Avatar Circle with Rank 2 Badge -->
-              <div class="mb-1.5">
+              <div class="relative">
                 <app-leaderboard-avatar
                   [avatarUrl]="p2.avatarUrl"
-                  [accessory]="p2.accessoryType"
                   [rank]="2"
-                  [size]="54"
+                  [size]="62"
+                  [crownUrl]="getCrownUrl(p2)"
                   [showRankBadge]="true" />
               </div>
 
               <!-- Player Username -->
-              <div class="w-full truncate text-[11px] sm:text-xs font-bold text-white tracking-tight px-1 mb-1">
+              <div class="w-full truncate text-sm font-bold text-white tracking-tight px-1 mt-3">
                 {{ p2.username }}
               </div>
 
-              <!-- Pedestal Step 2 -->
-              <div class="podium-step-2 w-full pt-2 pb-2.5 px-1 rounded-t-xl flex flex-col items-center justify-start shadow-xl">
-                <!-- Score Pill -->
-                <div class="score-pill px-2 py-0.5 rounded-full bg-black/50 border border-slate-300/40 flex items-center space-x-1 shadow">
-                  <crown-icon [size]="12" />
-                  <span class="text-[11px] sm:text-xs font-black text-white">
-                    {{ p2.points | number }}
-                  </span>
-                </div>
+              <!-- Score with Dumbbell Icon & pts -->
+              <div class="flex items-center justify-center space-x-1 mt-0.5 text-slate-300">
+                <img src="/assets/points.webp" alt="Game points"
+                      class="w-5 h-5 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+                />
+                <span class="text-sm font-semibold text-slate-300">
+                  {{ p2.points | number }} pts
+                </span>
               </div>
             </div>
           }
 
-          <!-- Rank 1: RoyalDonkey47 (Center Elevated Pedestal - Champion) -->
+          <!-- Rank 1: RoyalDonkey47 (Center - Champion) -->
           @if (rankOnePlayer(); as p1) {
-            <div class="flex flex-col items-center text-center -mt-4">
-              <!-- Crown & Laurel Avatar with Rank 1 Badge -->
-              <div class="mb-1.5 relative">
+            <div class="flex flex-col items-center text-center">
+              <!-- Avatar Circle with Crown and Rank 1 Badge -->
+              <div class="relative">
                 <app-leaderboard-avatar
                   [avatarUrl]="p1.avatarUrl"
-                  [accessory]="p1.accessoryType"
                   [rank]="1"
-                  [size]="68"
-                  [hasLaurel]="true"
-                  [hasCrown]="true"
+                  [size]="78"
+                  [crownUrl]="getCrownUrl(p1)"
                   [showRankBadge]="true" />
               </div>
 
               <!-- Player Username -->
-              <div class="w-full truncate text-xs sm:text-[13px] font-black text-white tracking-tight px-1 mb-1">
+              <div class="w-full truncate text-sm font-bold text-white tracking-tight px-1 mt-3">
                 {{ p1.username }}
               </div>
 
-              <!-- Pedestal Step 1 (Tallest Gold Podium) -->
-              <div class="podium-step-1 w-full pt-3 pb-3.5 px-1 rounded-t-xl flex flex-col items-center justify-start shadow-2xl relative">
-                <!-- Gold Accent Rim Light -->
-                <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 rounded-t-xl"></div>
-                <!-- Score Pill -->
-                <div class="score-pill px-2.5 py-0.5 rounded-full bg-black/60 border border-amber-300/60 flex items-center space-x-1 shadow-md">
-                  <crown-icon [size]="13" />
-                  <span class="text-xs sm:text-sm font-black text-amber-100">
-                    {{ p1.points | number }}
-                  </span>
-                </div>
+              <!-- Score with Dumbbell Icon & pts -->
+              <div class="flex items-center justify-center space-x-1 mt-0.5 text-slate-300">
+                <img src="/assets/points.webp" alt="Game points"
+                      class="w-5 h-5 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+                />
+                <span class="text-sm font-semibold text-slate-300">
+                  {{ p1.points | number }} pts
+                </span>
               </div>
             </div>
           }
 
-          <!-- Rank 3: CardMaster21 (Right Pedestal) -->
+          <!-- Rank 3: CardMaster21 (Right) -->
           @if (rankThreePlayer(); as p3) {
             <div class="flex flex-col items-center text-center">
               <!-- Avatar Circle with Rank 3 Badge -->
-              <div class="mb-1.5">
+              <div class="relative">
                 <app-leaderboard-avatar
                   [avatarUrl]="p3.avatarUrl"
-                  [accessory]="p3.accessoryType"
                   [rank]="3"
-                  [size]="50"
+                  [size]="62"
+                  [crownUrl]="getCrownUrl(p3)"
                   [showRankBadge]="true" />
               </div>
 
               <!-- Player Username -->
-              <div class="w-full truncate text-[11px] sm:text-xs font-bold text-white tracking-tight px-1 mb-1">
+              <div class="w-full truncate text-sm font-bold text-white tracking-tight px-1 mt-3">
                 {{ p3.username }}
               </div>
 
-              <!-- Pedestal Step 3 -->
-              <div class="podium-step-3 w-full pt-2 pb-2.5 px-1 rounded-t-xl flex flex-col items-center justify-start shadow-xl">
-                <!-- Score Pill -->
-                <div class="score-pill px-2 py-0.5 rounded-full bg-black/50 border border-amber-600/40 flex items-center space-x-1 shadow">
-                  <crown-icon [size]="12" />
-                  <span class="text-[11px] sm:text-xs font-black text-white">
-                    {{ p3.points | number }}
-                  </span>
-                </div>
+              <!-- Score with Dumbbell Icon & pts -->
+              <div class="flex items-center justify-center space-x-1 mt-0.5 text-slate-300">
+                <img src="/assets/points.webp" alt="Game points"
+                      class="w-5 h-5 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+                />
+                <span class="text-sm font-semibold text-slate-300">
+                  {{ p3.points | number }} pts
+                </span>
               </div>
             </div>
           }
@@ -237,46 +194,51 @@
       <section class="mt-2.5 flex-1 flex flex-col flex-shrink-0" aria-label="Player Rankings List">
         <div class="rankings-table-card rounded-2xl bg-[#062413]/95 border border-[#0e4e2a] p-2.5 sm:p-3 shadow-2xl backdrop-blur-md flex flex-col">
 
-          <!-- Table Column Headers -->
-          <div class="grid grid-cols-12 gap-2 text-xs font-semibold text-slate-300/90 pb-2 px-2 border-b border-white/[0.06] select-none">
-            <div class="col-span-2 text-center">#</div>
-            <div class="col-span-7">Player</div>
-            <div class="col-span-3 text-right pr-1">Points</div>
-          </div>
-
           <!-- Table Rows (Paginated List) -->
-          <div class="space-y-1.5 pt-2">
+          <div class="space-y-1.5">
             @for (player of pagePlayers(); track player.id) {
-              <div class="grid grid-cols-12 gap-2 items-center px-2 py-1.5 rounded-xl hover:bg-white/[0.03] transition-colors">
+              <div class="grid grid-cols-12 gap-2 items-center rounded-xl transition-all"
+                   [ngClass]="isCurrentUser(player)
+                     ? 'current-user-card border-2 border-[#eab308] bg-[#031c0e]/95 shadow-[0_0_15px_rgba(234,179,8,0.35)] px-2.5 py-1.5 my-1'
+                     : 'hover:bg-white/[0.03] px-2 py-0.5'">
                 <!-- Rank Number -->
-                <div class="col-span-2 text-center text-xs sm:text-sm font-bold text-slate-200">
+                <div class="col-span-2 text-center text-xs sm:text-sm font-bold"
+                     [ngClass]="isCurrentUser(player) ? 'font-extrabold text-white text-sm' : 'text-slate-200'">
                   {{ player.rank }}
                 </div>
 
                 <!-- Player Avatar & Name -->
-                <div class="col-span-7 flex items-center space-x-2.5 min-w-0">
+                <div class="col-span-7 flex items-center space-x-2 sm:space-x-2.5 min-w-0">
                   <app-leaderboard-avatar
-                    [avatarUrl]="player.avatarUrl"
-                    [accessory]="player.accessoryType"
-                    [size]="34" />
-                  <span class="truncate text-xs sm:text-sm font-bold text-white tracking-tight">
-                    {{ player.username }}
+                    [avatarUrl]="isCurrentUser(player) && currentUser() ? currentUser().avatarUrl : player.avatarUrl"
+                    [size]="isCurrentUser(player) ? 36 : 34" />
+                  <span class="truncate text-xs sm:text-sm text-white tracking-tight"
+                        [ngClass]="isCurrentUser(player) ? 'font-black' : 'font-bold'">
+                    {{ isCurrentUser(player) && currentUser() ? currentUser().username : player.username }}
                   </span>
+                  @if (isCurrentUser(player)) {
+                    <!-- "You" Green Badge Pill -->
+                    <span class="flex-shrink-0 px-2 py-0.5 rounded-full bg-[#10b981]/25 text-[#34d399] border border-[#10b981]/40 text-[10px] font-black uppercase tracking-wider">
+                      You
+                    </span>
+                  }
                 </div>
 
                 <!-- Points with Crown -->
                 <div class="col-span-3 flex items-center justify-end space-x-1 pr-1 text-right">
-                  <crown-icon [size]="14" />
+                  <img src="/assets/points.webp" alt="Game points"
+                      class="w-5 h-5 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+                  />
                   <span class="text-xs sm:text-sm font-black text-white">
-                    {{ player.points | number }}
+                    {{ (isCurrentUser(player) && currentUser() ? currentUser().points : player.points) | number }} pts
                   </span>
                 </div>
               </div>
             }
           </div>
 
-          <!-- 5. Current User Highlighted Row ("You") -->
-          @if (currentUser(); as user) {
+          <!-- 5. Current User Highlighted Row ("You") - Shown only for logged-in user when position is NOT on the current page -->
+          @if (authService.isAuthenticated() && !isCurrentUserInPage() && currentUser(); as user) {
             <div class="current-user-card mt-3 px-3 py-2 rounded-2xl border-2 border-[#eab308] bg-[#031c0e]/95 shadow-[0_0_15px_rgba(234,179,8,0.35)] flex items-center justify-between">
               <!-- Left: Rank Number -->
               <div class="w-8 text-center text-sm font-extrabold text-white">
@@ -287,7 +249,6 @@
               <div class="flex-1 flex items-center space-x-2.5 min-w-0 px-2">
                 <app-leaderboard-avatar
                   [avatarUrl]="user.avatarUrl"
-                  [accessory]="user.accessoryType"
                   [size]="36" />
                 <span class="truncate text-xs sm:text-sm font-black text-white tracking-tight">
                   {{ user.username }}
@@ -368,7 +329,7 @@
     </div>
 
     <!-- 7. Bottom Navigation Bar -->
-    <app-bottom-nav />
+    <app-bottom-nav class="w-full flex-shrink-0 block" />
 
   </div>
 

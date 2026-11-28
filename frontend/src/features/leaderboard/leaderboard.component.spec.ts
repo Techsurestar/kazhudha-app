@@ -62,7 +62,7 @@ describe('LeaderboardComponent', () => {
     expect(component.activeNavTab()).toBe('leaderboard');
   });
 
-  it('should display top 3 players matching the screenshot on the podium', () => {
+  it('should display top 3 players in the top positions section without podium steps', () => {
     const topThree = component.topThree();
     expect(topThree.length).toBe(3);
 
@@ -80,6 +80,34 @@ describe('LeaderboardComponent', () => {
     expect(rank3?.username).toBe('CardMaster21');
     expect(rank3?.points).toBe(940);
     expect(rank3?.rank).toBe(3);
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.podium-step-1')).toBeNull();
+    expect(el.querySelector('.podium-step-2')).toBeNull();
+    expect(el.querySelector('.podium-step-3')).toBeNull();
+    expect(el.textContent).toContain('1,240 pts');
+    expect(el.textContent).toContain('1,080 pts');
+    expect(el.textContent).toContain('940 pts');
+  });
+
+  it('should resolve and render earned XP rank crowns for the top 3 players', () => {
+    const rank1 = component.rankOnePlayer();
+    const rank2 = component.rankTwoPlayer();
+    const rank3 = component.rankThreePlayer();
+
+    expect(component.getCrownUrl(rank1)).toBe('/assets/grandmaster_crown.webp');
+    expect(component.getCrownUrl(rank2)).toBe('/assets/master_crown.webp');
+    expect(component.getCrownUrl(rank3)).toBe('/assets/expert_crown.webp');
+
+    const el = fixture.nativeElement as HTMLElement;
+    const crowns = el.querySelectorAll('img[alt="Rank Crown"]');
+    expect(crowns.length).toBe(3);
+    // Rank 2 is rendered first (left position)
+    expect(crowns[0].getAttribute('src')).toBe('/assets/master_crown.webp');
+    // Rank 1 is rendered second (center position)
+    expect(crowns[1].getAttribute('src')).toBe('/assets/grandmaster_crown.webp');
+    // Rank 3 is rendered third (right position)
+    expect(crowns[2].getAttribute('src')).toBe('/assets/expert_crown.webp');
   });
 
   it('should display table players starting from rank 4 on page 1', () => {
@@ -94,18 +122,50 @@ describe('LeaderboardComponent', () => {
     expect(pagePlayers[1].points).toBe(770);
   });
 
-  it('should display current user highlighted row with "You" badge and rank 25', () => {
+  it('should display current user highlighted row with "You" badge and rank 25 when not in current page', () => {
     const user = component.currentUser();
     expect(user).toBeDefined();
     expect(user.rank).toBe(25);
     expect(user.userBadge).toBe('You');
     expect(user.points).toBe(320);
 
+    // On Page 1, rank 25 is not on the page
+    expect(component.isCurrentUserInPage()).toBe(false);
+
     const el = fixture.nativeElement as HTMLElement;
     const userCard = el.querySelector('.current-user-card');
     expect(userCard).not.toBeNull();
     expect(userCard?.textContent).toContain('You');
     expect(userCard?.textContent).toContain('25');
+  });
+
+  it('should highlight corresponding row in page and suppress separate bottom row when user position is in current page', () => {
+    // Navigate to page 3 where ranks 21 to 30 are displayed (contains user rank 25)
+    component.setPage(3);
+    fixture.detectChanges();
+
+    expect(component.isCurrentUserInPage()).toBe(true);
+
+    const el = fixture.nativeElement as HTMLElement;
+    const cards = el.querySelectorAll('.current-user-card');
+    // Exactly one highlighted row should exist (inside the table, not a duplicate bottom row)
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('25');
+    expect(cards[0].textContent).toContain('You');
+  });
+
+  it('should not display any highlighted row for guest player', () => {
+    mockAuthService.isAuthenticated.set(false);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    // On page 1, guest player should not see any highlighted card
+    expect(el.querySelector('.current-user-card')).toBeNull();
+
+    // On page 3, guest player should not see any highlighted card in the table either
+    component.setPage(3);
+    fixture.detectChanges();
+    expect(el.querySelector('.current-user-card')).toBeNull();
   });
 
   it('should switch periods between all-time, this-week, and this-month', () => {
@@ -142,9 +202,17 @@ describe('LeaderboardComponent', () => {
     expect(component.currentPage()).toBe(5);
   });
 
-  it('should navigate back to home on goBack', () => {
-    component.goBack();
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
+  it('should not render a back button in the header', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const backBtn = el.querySelector('button[aria-label="Back to home"]');
+    expect(backBtn).toBeNull();
+  });
+
+  it('should not render table column headers', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const tableCard = el.querySelector('.rankings-table-card');
+    expect(tableCard).not.toBeNull();
+    expect(tableCard?.querySelector('.border-b')).toBeNull();
   });
 
   it('should toggle info modal dialog', () => {
