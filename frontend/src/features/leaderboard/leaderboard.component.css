@@ -44,9 +44,20 @@
 
 /* Rankings Table Surface */
 .rankings-table-card {
-  box-shadow: 
-    0 12px 32px rgba(0, 0, 0, 0.8),
-    inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  background: radial-gradient( circle at 50% 12%, rgba(13, 50, 28, 0.98) 0%, rgba(3, 20, 11, 0.99) 100%);
+  border: 1.5px solid rgba(229, 193, 88, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(233, 195, 73, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+.rankings-table-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 235, 160, 0.9) 50%, transparent 100%);
+  pointer-events: none;
 }
 
 /* Current User Row Highlight Glow */
