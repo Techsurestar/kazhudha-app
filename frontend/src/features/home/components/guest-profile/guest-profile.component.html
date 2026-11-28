@@ -304,15 +304,6 @@
       } @else {
         <!-- Action Row: Continue with Google & Secondary Home Button in the same row -->
         <div class="flex items-center gap-2 sm:gap-2.5 w-full">
-          <!-- Secondary Home Button -->
-          <app-button variant="secondary"
-                      class="secondary-home-btn flex-none w-28 sm:w-32"
-                      (clicked)="onHome()"
-                      aria-label="Home">
-            <home-icon [size]="20" />
-            <span>Home</span>
-          </app-button>
-
           <!-- Continue with Google Button -->
           <app-button class="google-btn flex-1 min-w-0" (clicked)="onGoogleSignIn()" [loading]="isSigningIn()">
             @if (!isSigningIn()) {
