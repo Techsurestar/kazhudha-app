@@ -66,7 +66,6 @@ export class ProfileComponent implements OnInit {
   readonly showStatsModal = signal<boolean>(false);
   readonly showAchievementsModal = signal<boolean>(false);
   readonly showSettingsModal = signal<boolean>(false);
-  readonly showRankModal = signal<boolean>(false);
 
   /** Loaded profile record from Supabase profiles table */
   readonly profile = signal<ProfileRecord | null>(null);
@@ -388,11 +387,7 @@ export class ProfileComponent implements OnInit {
   }
 
   openRankInfo(): void {
-    this.showRankModal.set(true);
-  }
-
-  closeRankInfo(): void {
-    this.showRankModal.set(false);
+    this.router.navigate(['/rank-progress']);
   }
 
   openHelpRules(): void {

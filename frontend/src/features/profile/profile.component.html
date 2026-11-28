@@ -145,41 +145,41 @@
         </div>
       </section>
 
-      <!-- Upcoming Features (Rank Progress & Menu Options: Hidden for current release) -->
+      <!-- 4. Rank Progress Card (Current Feature) -->
+      <section class="profile-card-surface rounded-2xl p-3 sm:p-3.5 my-1.5 shadow-xl flex-shrink-0 cursor-pointer"
+               (click)="openRankInfo()"
+               aria-label="Rank progress details">
+        <!-- Top row: Rank label & Next rank -->
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <!-- Crown Icon -->
+            <svg class="w-4 h-4 text-amber-300 fill-current" viewBox="0 0 24 24">
+              <path d="M2 19h20v2H2v-2zM2 7l5 5 5-8 5 8 5-8v10H2V7z"/>
+            </svg>
+            <span class="text-sm font-bold text-white tracking-tight">Rank Progress</span>
+          </div>
+          <div class="flex items-center gap-1 text-slate-300 hover:text-white text-xs font-semibold">
+            <span>{{ userRank() }}</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Progress bar track -->
+        <div class="h-3 w-full bg-black/75 rounded-full p-0.5 border border-white/10 overflow-hidden mb-1.5">
+          <div class="h-full rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 shadow-[0_0_10px_rgba(245,197,24,0.7)] transition-all duration-500"
+               [style.width.%]="xpProgressPercent()"></div>
+        </div>
+
+        <!-- XP hint text -->
+        <div class="text-center text-[11px] sm:text-xs font-bold text-[#ccee66] tracking-wide">
+          {{ xpRemaining() }} XP to reach {{ nextRank() }}
+        </div>
+      </section>
+
+      <!-- Upcoming Features (Menu Options: Hidden for current release) -->
       @if (showUpcomingFeatures()) {
-        <!-- 4. Rank Progress Card -->
-        <section class="profile-card-surface rounded-2xl p-3 sm:p-3.5 my-1.5 shadow-xl flex-shrink-0 cursor-pointer"
-                 (click)="openRankInfo()"
-                 aria-label="Rank progress details">
-          <!-- Top row: Rank label & Next rank -->
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-1.5">
-              <!-- Crown Icon -->
-              <svg class="w-4 h-4 text-amber-300 fill-current" viewBox="0 0 24 24">
-                <path d="M2 19h20v2H2v-2zM2 7l5 5 5-8 5 8 5-8v10H2V7z"/>
-              </svg>
-              <span class="text-sm font-bold text-white tracking-tight">Rank Progress</span>
-            </div>
-            <div class="flex items-center gap-1 text-slate-300 hover:text-white text-xs font-semibold">
-              <span>{{ userRank() }}</span>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </div>
-
-          <!-- Progress bar track -->
-          <div class="h-3 w-full bg-black/75 rounded-full p-0.5 border border-white/10 overflow-hidden mb-1.5">
-            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 shadow-[0_0_10px_rgba(245,197,24,0.7)] transition-all duration-500"
-                 [style.width.%]="xpProgressPercent()"></div>
-          </div>
-
-          <!-- XP hint text -->
-          <div class="text-center text-[11px] sm:text-xs font-bold text-[#ccee66] tracking-wide">
-            {{ xpRemaining() }} XP to reach {{ nextRank() }}
-          </div>
-        </section>
-
         <!-- 5. Action Menu List Card (My Avatars, Statistics, Achievements, Game Settings, Help & Rules) -->
         <section class="profile-card-surface rounded-2xl my-1.5 divide-y divide-emerald-500/15 overflow-hidden shadow-xl flex-shrink-0"
                  aria-label="Profile navigation options">
@@ -511,36 +511,6 @@
 
         <app-button variant="primary" size="sm" (clicked)="closeSettings()">
           <span>Done</span>
-        </app-button>
-      </div>
-    </div>
-  }
-
-  <!-- Rank Progress Modal -->
-  @if (showRankModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay animate-fadeIn">
-      <div class="modal-card w-full max-w-sm rounded-2xl p-5 flex flex-col space-y-4 relative shadow-2xl">
-        <div class="flex items-center justify-between border-b border-[#e9c349]/20 pb-2">
-          <div class="flex items-center space-x-2">
-            <span class="text-xl">👑</span>
-            <h3 class="text-base font-serif font-black text-[#e9c349] tracking-tight">Rank Details</h3>
-          </div>
-          <button type="button"
-                  (click)="closeRankInfo()"
-                  class="text-slate-400 hover:text-white transition-colors cursor-pointer text-lg p-1">
-            ✕
-          </button>
-        </div>
-
-        <div class="text-center py-2 space-y-2">
-          <div class="text-2xl font-black text-[#f5d475]">{{ userRank() }}</div>
-          <p class="text-xs text-slate-300">
-            You currently have <span class="font-bold text-amber-300">{{ currentXp() }} XP</span>. Reach <span class="font-bold text-amber-300">{{ targetXp() }} XP</span> to unlock <span class="font-bold text-emerald-400">{{ nextRank() }}</span> rank!
-          </p>
-        </div>
-
-        <app-button variant="primary" size="sm" (clicked)="closeRankInfo()">
-          <span>Got it</span>
         </app-button>
       </div>
     </div>

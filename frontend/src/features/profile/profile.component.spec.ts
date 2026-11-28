@@ -265,11 +265,11 @@ describe('ProfileComponent', () => {
     }
   });
 
-  it('should hide Rank Progress and menu list options by default for later release', () => {
+  it('should display Rank Progress card by default as current feature while hiding menu list options for later release', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.showUpcomingFeatures()).toBe(false);
-    expect(el.textContent).not.toContain('Rank Progress');
-    expect(el.textContent).not.toContain('XP to reach Amateur');
+    expect(el.textContent).toContain('Rank Progress');
+    expect(el.textContent).toContain('XP to reach Rookie');
     expect(el.textContent).not.toContain('My Avatars');
     expect(el.textContent).not.toContain('Statistics');
     expect(el.textContent).not.toContain('Achievements');
@@ -277,7 +277,7 @@ describe('ProfileComponent', () => {
     expect(el.textContent).not.toContain('Help & Rules');
   });
 
-  it('should display Rank Progress and menu list options when showUpcomingFeatures is enabled', () => {
+  it('should display menu list options when showUpcomingFeatures is enabled', () => {
     component.showUpcomingFeatures.set(true);
     fixture.detectChanges();
 
@@ -303,6 +303,15 @@ describe('ProfileComponent', () => {
 
     expect(mockAuthService.signOut).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/guest-profile']);
+  });
+
+  it('should navigate to /rank-progress when Rank Progress card is clicked', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const rankCard = el.querySelector('[aria-label="Rank progress details"]') as HTMLElement;
+    expect(rankCard).toBeTruthy();
+
+    rankCard.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/rank-progress']);
   });
 
   it('should navigate to rules when Help & Rules is clicked', () => {
