@@ -358,8 +358,8 @@ describe('GameResultComponent', () => {
 
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).toContain('CONGRATULATIONS');
-      expect(el.textContent).toContain('You won the tournament!');
-      expect(el.textContent?.toUpperCase()).toContain('START NEW TOURNAMENT');
+      expect(el.textContent).toContain('You won the match!');
+      expect(el.textContent?.toUpperCase()).toContain('NEW MATCH');
     });
 
     it('should NOT render CONGRATULATIONS header when a bot wins tournament', () => {
@@ -369,8 +369,8 @@ describe('GameResultComponent', () => {
 
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).not.toContain('CONGRATULATIONS');
-      expect(el.textContent).toContain('Bot 1 won the tournament!');
-      expect(el.textContent?.toUpperCase()).toContain('START NEW TOURNAMENT');
+      expect(el.textContent).toContain('Bot 1 won the match!');
+      expect(el.textContent?.toUpperCase()).toContain('NEW MATCH');
     });
 
     it('should render hand history rows and total scores in scoreboard', () => {
@@ -471,10 +471,11 @@ describe('GameResultComponent', () => {
       component.restart.subscribe(restartSpy);
       component.onRestart.subscribe(onRestartSpy);
 
-      const goldButton: HTMLButtonElement | null = fixture.nativeElement.querySelector('.gold-gradient-btn');
-      expect(goldButton).not.toBeNull();
-      expect(goldButton?.querySelector('chevrons-right-icon')).not.toBeNull();
-      goldButton?.click();
+      const actionBtn: HTMLElement | null = fixture.nativeElement.querySelector('app-button');
+      expect(actionBtn).not.toBeNull();
+      expect(actionBtn?.querySelector('gameplay-icon')).not.toBeNull();
+      const buttonEl = actionBtn?.querySelector('button') || actionBtn;
+      buttonEl?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
       expect(restartSpy).toHaveBeenCalledOnce();
       expect(onRestartSpy).toHaveBeenCalledOnce();
@@ -548,12 +549,12 @@ describe('GameResultComponent', () => {
       const homeBtn = el.querySelector('.secondary-home-btn');
       expect(homeBtn).toBeNull();
 
-      const actionBtn = el.querySelector('.gold-gradient-btn');
+      const actionBtn = el.querySelector('app-button');
       expect(actionBtn).not.toBeNull();
       expect(actionBtn?.textContent).toContain('Play next hand');
     });
 
-    it('should display secondary home button on the left side of Start New Tournament button when tournamentOver=true', () => {
+    it('should display secondary home button on the left side of Start New Match button when tournamentOver=true', () => {
       fixture.componentRef.setInput('tournamentOver', true);
       fixture.detectChanges();
 
@@ -567,16 +568,15 @@ describe('GameResultComponent', () => {
       expect(homeBtn?.textContent).toContain('Home');
       expect(homeBtn?.querySelector('home-icon')).not.toBeNull();
 
-      // Check right button: Start New Tournament button
-      const startNewBtn = el.querySelector('.gold-gradient-btn');
-      expect(startNewBtn).not.toBeNull();
-      expect(startNewBtn?.textContent).toContain('Start New Tournament');
-      expect(startNewBtn?.querySelector('chevrons-right-icon')).not.toBeNull();
+      // Check right button: Start New Match button
+      const actionButtons = el.querySelectorAll('app-button');
+      expect(actionButtons.length).toBe(2);
+      expect(actionButtons[1]?.textContent).toContain('New Match');
+      expect(actionButtons[1]?.querySelector('gameplay-icon')).not.toBeNull();
 
       // Verify DOM ordering: secondary home button is the first child (left side)
       const children = buttonsContainer?.children;
       expect(children?.[0].classList.contains('secondary-home-btn')).toBe(true);
-      expect(children?.[1].classList.contains('gold-gradient-btn')).toBe(true);
     });
 
     it('should emit home and navigate to "/" when secondary home button is clicked', () => {
@@ -594,7 +594,7 @@ describe('GameResultComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/']);
     });
 
-    it('should emit restart and onRestart when Start New Tournament button is clicked', () => {
+    it('should emit restart and onRestart when Start New Match button is clicked', () => {
       fixture.componentRef.setInput('tournamentOver', true);
       fixture.detectChanges();
 
@@ -603,9 +603,10 @@ describe('GameResultComponent', () => {
       component.restart.subscribe(restartSpy);
       component.onRestart.subscribe(onRestartSpy);
 
-      const startNewBtn = fixture.nativeElement.querySelector('.gold-gradient-btn') as HTMLButtonElement;
+      const actionButtons = fixture.nativeElement.querySelectorAll('app-button');
+      const startNewBtn = (actionButtons[1].querySelector('button') || actionButtons[1]) as HTMLElement;
       expect(startNewBtn).not.toBeNull();
-      startNewBtn.click();
+      startNewBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
       expect(restartSpy).toHaveBeenCalledOnce();
       expect(onRestartSpy).toHaveBeenCalledOnce();

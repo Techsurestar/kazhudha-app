@@ -1,0 +1,324 @@
+<div class="rank-progress-screen min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <!-- Top Left - Ace of Spades -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <!-- Top Right - Ace of Hearts -->
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♥</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks (Club & Diamond) -->
+  <div class="absolute top-8 left-1/2 -translate-x-1/2 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-28 right-24 text-4xl text-emerald-400/10 select-none pointer-events-none">♦</div>
+  <div class="absolute top-36 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Mobile App Frame Container -->
+  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between relative z-10 overflow-hidden">
+
+    <!-- Scrollable Content -->
+    <div class="flex-1 flex flex-col justify-between px-4 pt-3 pb-6 overflow-y-auto no-scrollbar">
+      <div class="flex flex-col space-y-3">
+
+        <!-- Hero Section: Avatar with Radiant Sunburst Halo + Name + Rank Badge -->
+        <section class="relative flex flex-col items-center justify-center pt-2 pb-3 flex-shrink-0" aria-label="Player profile summary">
+          <!-- Radiant Golden Sunburst Aura -->
+          <div class="avatar-sunburst-halo"></div>
+
+          <!-- Avatar with Metallic Gold Ring -->
+          <div class="avatar-gold-ring w-24 h-24 relative z-10">
+            <img [src]="effectiveAvatarUrl()"
+                 [alt]="effectiveDisplayName()"
+                 class="w-full h-full rounded-full object-cover select-none pointer-events-none" />
+          </div>
+
+          <!-- Display Name -->
+          <h2 class="text-base sm:text-lg font-black text-white mt-2.5 tracking-tight relative z-10">
+            {{ effectiveDisplayName() }}
+          </h2>
+
+          <!-- Current Rank Badge Pill -->
+          <div class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/55 border border-amber-400/40 text-xs font-semibold text-amber-300 shadow-md relative z-10">
+            <img src="/assets/{{progress().currentRank.name.toLocaleLowerCase()}}_crown.webp"
+                   alt="current rank crown"
+                   class="w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+              />
+            <span>{{ progress().currentRank.name }}</span>
+          </div>
+        </section>
+
+        <!-- Card 1: Level Progress (Current Rank >> Next Rank) -->
+        <section class="rank-card-surface rounded-2xl p-4 shadow-xl flex-shrink-0" aria-label="Current rank progress">
+          <!-- Top Row: Current Rank >> Next Rank -->
+          <div class="flex items-center justify-between px-2">
+            <!-- Current Rank -->
+            <div class="flex items-center gap-2">
+              <img src="/assets/{{progress().currentRank.name.toLocaleLowerCase()}}_crown.webp"
+                   alt="current rank crown"
+                   class="w-12 h-12 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+              />
+              <span class="text-sm font-bold text-white tracking-wide">{{ progress().currentRank.name }}</span>
+            </div>
+
+            <!-- Double Golden Chevron >> -->
+            <div class="flex items-center text-amber-400 text-sm font-black tracking-widest select-none">
+              &gt;&gt;
+            </div>
+
+            <!-- Next Rank -->
+            <div class="flex items-center gap-2">
+              <img src="/assets/{{progress().nextRank ? progress().nextRank?.name?.toLocaleLowerCase() : 'grandmaster'}}_crown.webp"
+                   alt="current rank crown"
+                   class="w-12 h-12 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+              />
+              <span class="text-sm font-bold text-white tracking-wide">
+                {{ progress().nextRank ? progress().nextRank?.name : 'grandmaster' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress Bar Track -->
+          <div class="w-full h-3.5 bg-black/60 rounded-full border border-emerald-950/80 p-0.5 overflow-hidden">
+            <div class="progress-fill h-full rounded-full transition-all duration-700 ease-out"
+                 [style.width.%]="progress().progressPercentage"></div>
+          </div>
+
+          <!-- Values Under Progress Bar -->
+          <div class="flex items-center justify-between text-xs mt-2 px-1">
+            <span class="text-amber-400 font-bold">
+              @if (progress().isMaxRank) {
+                {{ progress().currentXp | number }} XP (Max)
+              } @else {
+                {{ progress().currentXp | number }} XP / {{ progress().tierTargetXp | number }} XP
+              }
+            </span>
+            <span class="text-white font-bold">{{ progress().progressPercentage }}%</span>
+          </div>
+
+          <!-- Remaining XP Subtitle -->
+          <div class="text-center text-xs font-semibold text-amber-300/90 mt-2">
+            @if (progress().isMaxRank) {
+              Maximum Rank Achieved!
+            } @else {
+              {{ progress().remainingXp | number }} XP to reach {{ progress().nextRank?.name }}
+            }
+          </div>
+        </section>
+
+        <!-- Card 2: Rank Levels Ladder -->
+        <section class="rank-card-surface rounded-2xl p-4 shadow-xl flex-shrink-0" aria-label="Rank ladder levels">
+          <!-- Card Title -->
+          <div class="flex items-center gap-2 px-1">
+            <img src="/assets/xp_shield.webp" alt="XP Shield"
+                      class="w-12 h-12 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+              />
+            <h3 class="text-sm font-bold text-white tracking-wide">Rank Levels</h3>
+          </div>
+
+          <!-- Vertical Timeline Ladder -->
+          <div class="relative flex flex-col space-y-1.5 pl-6">
+            <!-- Continuous Vertical Connecting Line -->
+            <div class="absolute left-0 top-3.5 bottom-3.5 w-0.5 bg-emerald-700/50 -translate-x-1/2"></div>
+
+            @for (tier of tiers(); track tier.id; let isLast = $last) {
+              <div class="relative flex items-center">
+                <!-- Timeline Node -->
+                <div class="absolute -left-6 w-5 h-5 flex items-center justify-center -translate-x-1/2 z-10">
+                  @if (isCurrentTier(tier)) {
+                    <!-- Highlighted active node with glowing ring -->
+                    <div class="w-4 h-4 rounded-full border-2 border-amber-400 bg-emerald-950 flex items-center justify-center shadow-[0_0_8px_rgba(251,191,36,0.8)]">
+                      <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+                    </div>
+                  } @else {
+                    <!-- Unlocked / Locked standard node -->
+                    <div class="w-2.5 h-2.5 rounded-full border border-slate-400/50 bg-[#061d15]"></div>
+                  }
+                </div>
+
+                <!-- Tier Row Content -->
+                <div class="w-full flex items-center justify-between px-3 rounded-xl transition-all"
+                     [class.current-tier-row]="isCurrentTier(tier)"
+                     [class.tier-divider]="!isCurrentTier(tier) && !isLast">
+                  <!-- Crown + Tier Name -->
+                  <div class="flex items-center gap-2.5">
+                    <img src="{{tier.iconSrc}}" alt="rank crown"
+                      class="w-12 h-12 object-contain flex-shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] select-none pointer-events-none"
+                    />
+                    <span class="text-sm font-bold tracking-tight text-white">{{ tier.name }}</span>
+                  </div>
+
+                  <!-- Right Side: Current Rank Badge OR XP Threshold -->
+                  <div>
+                    @if (isCurrentTier(tier)) {
+                      <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600/90 border border-emerald-400/40 text-[11px] font-bold text-white shadow-sm">
+                        <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>Current Rank</span>
+                      </div>
+                    } @else {
+                      <span class="text-xs font-medium text-slate-300/80">
+                        {{ tier.minXp | number }} XP
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Card 3: How to Earn XP? -->
+        <section class="rank-card-surface rounded-2xl p-4 shadow-xl flex items-center justify-between cursor-pointer hover:border-emerald-400/40 active:scale-[0.99] transition-all"
+                 (click)="openXpGuide()"
+                 role="button"
+                 tabindex="0"
+                 (keydown.enter)="openXpGuide()"
+                 aria-label="How to Earn XP information">
+          <div class="flex items-start gap-3">
+            <!-- Green Info Circle Icon -->
+            <div class="w-5 h-5 rounded-full border border-emerald-400 text-emerald-400 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 select-none">
+              i
+            </div>
+            <div class="flex flex-col">
+              <h4 class="text-sm font-bold text-white tracking-wide">How to Earn XP?</h4>
+              <p class="text-xs text-slate-300/80 mt-0.5 leading-snug">
+                Play matches, win hands, and complete achievements to earn XP and unlock higher ranks.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Chevron Arrow -->
+          <svg class="w-4 h-4 text-emerald-400/80 flex-shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </section>
+
+      </div>
+
+      <!-- Bottom Action Buttons: Home & Back to Profile in the same row -->
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full items-center pt-4 pb-2 flex-shrink-0" aria-label="Screen navigation actions">
+        <!-- Home Button (Secondary, size sm) -->
+        <app-button
+          variant="secondary"
+          size="sm"
+          [fullWidth]="true"
+          (clicked)="handleHome()"
+          aria-label="Home">
+          <home-icon [size]="16" />
+          <span>Home</span>
+        </app-button>
+
+        <!-- Back to Profile Button (Primary, size sm) -->
+        <app-button
+          variant="primary"
+          size="sm"
+          [fullWidth]="true"
+          (clicked)="handleBackToProfile()"
+          aria-label="Back to Profile">
+          <user-icon [size]="16" />
+          <span>Back to Profile</span>
+        </app-button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- How to Earn XP Modal Guide -->
+  @if (showXpGuideModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+         (click)="closeXpGuide()">
+      <div class="rank-card-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-emerald-500/30 flex flex-col space-y-4 text-slate-100"
+           (click)="$event.stopPropagation()">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-emerald-500/20">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full border border-emerald-400 text-emerald-400 flex items-center justify-center font-bold text-xs">i</span>
+            <h3 class="text-base font-bold text-white">How to Earn XP</h3>
+          </div>
+          <button type="button"
+                  (click)="closeXpGuide()"
+                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer focus:outline-none"
+                  aria-label="Close XP Guide">
+            ✕
+          </button>
+        </div>
+
+        <!-- Section 1: Individual Hand Escapes -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Individual Hand Escapes</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>1st Escape</span>
+              <span class="font-bold text-emerald-300">+12 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>2nd Escape</span>
+              <span class="font-bold text-emerald-300">+8 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>3rd Escape</span>
+              <span class="font-bold text-emerald-300">+5 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>4th Escape</span>
+              <span class="font-bold text-emerald-300">+2 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Tournament Finish -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Tournament Finish Bonus</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>1st (Winner)</span>
+              <span class="font-bold text-amber-300">+100 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>2nd Place</span>
+              <span class="font-bold text-amber-300">+50 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>3rd Place</span>
+              <span class="font-bold text-amber-300">+25 XP</span>
+            </div>
+            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/15 flex justify-between items-center">
+              <span>4th Place</span>
+              <span class="font-bold text-amber-300">+10 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Summary Tip -->
+        <p class="text-[11px] text-slate-300/80 leading-relaxed pt-1">
+          XP is tracked separately from coins and reflects your long-term mastery. All completed matches award XP towards your next rank.
+        </p>
+
+        <!-- Close Button -->
+        <button type="button"
+                (click)="closeXpGuide()"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs tracking-wide transition-all shadow-md active:scale-95 cursor-pointer">
+          Got It
+        </button>
+      </div>
+    </div>
+  }
+
+</div>

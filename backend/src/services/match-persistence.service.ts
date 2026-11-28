@@ -225,7 +225,55 @@ export class MatchPersistenceService {
       const kazhudhaParticipantId =
         session.participantMap.get(kazhudhaPlayer.getId()) || null;
 
-      // Update match status to COMPLETED
+      // Coin rewards by rank: Rank 1 -> 50 coins, Rank 2 -> 25, Rank 3 -> 10, Rank 4 -> 0
+      // (Note: XP is awarded automatically by Supabase DB trigger `on_match_completed_award_all_xp`
+      // and synchronized to public.profiles via `trg_sync_profile_xp`)
+      const coinsByRank: Record<number, number> = {
+        1: 50,
+        2: 25,
+        3: 10,
+        4: 0,
+      };
+
+      // 1. Update participant records FIRST so final_rank is present when DB trigger executes
+      let humanPlayerWinner = false;
+      let humanPlayerCoins = 0;
+
+      for (let i = 0; i < sortedPlayers.length; i++) {
+        const player = sortedPlayers[i];
+        const participantId = session.participantMap.get(player.getId());
+        if (!participantId) continue;
+
+        const rank = (i + 1) as 1 | 2 | 3 | 4;
+        const isWinner = rank === 1;
+        const isKazhudha = rank === 4;
+        const coinsEarned = coinsByRank[rank] || 0;
+
+        if (!player.isBot && session.userMetadata?.userId) {
+          humanPlayerWinner = isWinner;
+          humanPlayerCoins = coinsEarned;
+        }
+
+        await this.supabase
+          .from('match_participants')
+          .update({
+            final_score: totals[player.getId()] || 0,
+            final_rank: rank,
+            is_winner: isWinner,
+            is_kazhudha: isKazhudha,
+            hands_won: handsWonCount[player.getId()] || 0,
+            hands_kazhudha: handsKazhudhaCount[player.getId()] || 0,
+            coins_earned: coinsEarned,
+          })
+          .eq('id', participantId);
+      }
+
+      // 2. Update match status to COMPLETED SECOND
+      // This transition fires Supabase DB trigger `on_match_completed_award_all_xp`, which:
+      //  - Calculates Hand XP from match_hand_scores and tournament finish XP from match_participants
+      //  - Inserts itemized records into public.xp_transactions
+      //  - Fires `trg_sync_profile_xp` to atomically increment public.profiles.xp
+      //  - Updates match_participants.xp_earned with the total XP earned
       await this.supabase
         .from('matches')
         .update({
@@ -237,48 +285,14 @@ export class MatchPersistenceService {
         })
         .eq('id', session.matchId);
 
-      // Rewards: Rank 1 -> 100 XP / 50 coins, Rank 2 -> 50 / 25, Rank 3 -> 25 / 10, Rank 4 -> 10 / 0
-      const rewardsByRank: Record<number, { xp: number; coins: number }> = {
-        1: { xp: 100, coins: 50 },
-        2: { xp: 50, coins: 25 },
-        3: { xp: 25, coins: 10 },
-        4: { xp: 10, coins: 0 },
-      };
-
-      // Update participant records
-      for (let i = 0; i < sortedPlayers.length; i++) {
-        const player = sortedPlayers[i];
-        const participantId = session.participantMap.get(player.getId());
-        if (!participantId) continue;
-
-        const rank = (i + 1) as 1 | 2 | 3 | 4;
-        const isWinner = rank === 1;
-        const isKazhudha = rank === 4;
-        const rewards = rewardsByRank[rank] || { xp: 0, coins: 0 };
-
-        await this.supabase
-          .from('match_participants')
-          .update({
-            final_score: totals[player.getId()] || 0,
-            final_rank: rank,
-            is_winner: isWinner,
-            is_kazhudha: isKazhudha,
-            hands_won: handsWonCount[player.getId()] || 0,
-            hands_kazhudha: handsKazhudhaCount[player.getId()] || 0,
-            xp_earned: rewards.xp,
-            coins_earned: rewards.coins,
-          })
-          .eq('id', participantId);
-
-        // Update public.profiles if this is an authenticated human player
-        if (!player.isBot && session.userMetadata?.userId) {
-          await this.updateUserProfile(
-            session.userMetadata.userId,
-            rewards.xp,
-            rewards.coins,
-            isWinner
-          );
-        }
+      // 3. Update public.profiles coins & match counters for authenticated human player
+      // public.profiles.xp is maintained by DB trigger `trg_sync_profile_xp`
+      if (session.userMetadata?.userId) {
+        await this.updateUserProfile(
+          session.userMetadata.userId,
+          humanPlayerCoins,
+          humanPlayerWinner
+        );
       }
     } catch (err) {
       console.error('MatchPersistenceService.completeMatch exception:', err);
@@ -307,14 +321,13 @@ export class MatchPersistenceService {
 
   private async updateUserProfile(
     userId: string,
-    xpEarned: number,
     coinsEarned: number,
     isWinner: boolean
   ): Promise<void> {
     try {
       const { data: profile, error } = await this.supabase
         .from('profiles')
-        .select('xp, coins, level, matches_played, matches_won')
+        .select('coins, matches_played, matches_won')
         .eq('id', userId)
         .single();
 
@@ -323,20 +336,17 @@ export class MatchPersistenceService {
         return;
       }
 
-      const newXp = Number(profile.xp || 0) + xpEarned;
       const newCoins = Number(profile.coins || 0) + coinsEarned;
       const newMatchesPlayed = (profile.matches_played || 0) + 1;
       const newMatchesWon = (profile.matches_won || 0) + (isWinner ? 1 : 0);
-      const newLevel = Math.max(1, Math.floor(newXp / 500) + 1);
 
+      // Note: `xp` is excluded here because it is updated atomically by `trg_sync_profile_xp`
       await this.supabase
         .from('profiles')
         .update({
-          xp: newXp,
           coins: newCoins,
           matches_played: newMatchesPlayed,
           matches_won: newMatchesWon,
-          level: newLevel,
           updated_at: new Date().toISOString(),
         })
         .eq('id', userId);

@@ -40,6 +40,23 @@ describe('MatchPersistenceService', () => {
                 if (target) {
                   Object.assign(target, updateData);
                 }
+                // Simulate Supabase DB triggers when match status transitions to COMPLETED:
+                // 1. on_match_completed_award_all_xp computes xp_earned & records xp_transactions
+                // 2. trg_sync_profile_xp increments profile.xp
+                if (table === 'matches' && updateData.status === 'COMPLETED') {
+                  const human = tableData.match_participants.find(
+                    (p: any) => p.player_type === 'HUMAN'
+                  );
+                  if (human) {
+                    human.xp_earned = 100;
+                    const profile = tableData.profiles.find(
+                      (pr: any) => pr.id === human.user_id
+                    );
+                    if (profile) {
+                      profile.xp = (profile.xp || 0) + 100;
+                    }
+                  }
+                }
                 return Promise.resolve({ data: updateData, error: null });
               }),
             };

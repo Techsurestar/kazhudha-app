@@ -7,6 +7,7 @@ import { GuestProfileComponent } from '../features/home/components/guest-profile
 import { ProfileComponent } from '../features/profile/profile.component';
 import { LeaderboardComponent } from '../features/leaderboard/leaderboard.component';
 import { MatchAbandonedComponent } from '../features/card-table/components/match-abandoned/match-abandoned.component';
+import { RankProgressComponent } from '../features/rank-progress/rank-progress.component';
 import { AuthService } from '../core/services/auth.service';
 
 /**
@@ -46,6 +47,8 @@ export const routes: Routes = [
   { path: 'leaderboard', component: LeaderboardComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authProfileGuard] },
   { path: 'guest-profile', component: GuestProfileComponent, canActivate: [guestProfileGuard] },
+  { path: 'rank-progress', component: RankProgressComponent },
+  { path: 'rank', redirectTo: 'rank-progress', pathMatch: 'full' },
   { path: 'match-abandoned', component: MatchAbandonedComponent },
   { path: 'abandoned', redirectTo: 'match-abandoned', pathMatch: 'full' }
 ];
