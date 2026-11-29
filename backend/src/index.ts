@@ -2,8 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import { GameController } from './controllers/game.controller.js';
 import { LeaderboardController } from './controllers/leaderboard.controller.js';
+import { FeedbackController } from './controllers/feedback.controller.js';
 import { createGameRoutes } from './routes/game.routes.js';
 import { createLeaderboardRoutes } from './routes/leaderboard.routes.js';
+import { createFeedbackRoutes } from './routes/feedback.routes.js';
 import { createHealthRoutes } from './routes/health.routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 
@@ -30,10 +32,13 @@ app.get('/', (_req, res) => {
 
 const gameController = new GameController();
 const leaderboardController = new LeaderboardController();
+const feedbackController = new FeedbackController();
 
 app.use('/api/game', createGameRoutes(gameController));
 app.use('/api/leaderboard', createLeaderboardRoutes(leaderboardController));
 app.use('/api/game/leaderboard', createLeaderboardRoutes(leaderboardController));
+app.use('/api/feedback', createFeedbackRoutes(feedbackController));
+app.use('/api/game/feedback', createFeedbackRoutes(feedbackController));
 
 app.use(errorHandler);
 

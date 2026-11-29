@@ -8,6 +8,8 @@ import { ProfileComponent } from '../features/profile/profile.component';
 import { LeaderboardComponent } from '../features/leaderboard/leaderboard.component';
 import { MatchAbandonedComponent } from '../features/card-table/components/match-abandoned/match-abandoned.component';
 import { RankProgressComponent } from '../features/rank-progress/rank-progress.component';
+import { FeedbackComponent } from '../features/feedback/feedback.component';
+import { FeedbackSuccessModalComponent } from '../features/feedback/feedback-success-modal/feedback-success-modal.component';
 import { AuthService } from '../core/services/auth.service';
 
 /**
@@ -49,6 +51,10 @@ export const routes: Routes = [
   { path: 'guest-profile', component: GuestProfileComponent, canActivate: [guestProfileGuard] },
   { path: 'rank-progress', component: RankProgressComponent },
   { path: 'rank', redirectTo: 'rank-progress', pathMatch: 'full' },
+  { path: 'feedback', component: FeedbackComponent },
+  { path: 'share-feedback', redirectTo: 'feedback', pathMatch: 'full' },
+  { path: 'feedback-received', component: FeedbackSuccessModalComponent },
+  { path: 'feedback-success', redirectTo: 'feedback-received', pathMatch: 'full' },
   { path: 'match-abandoned', component: MatchAbandonedComponent },
   { path: 'abandoned', redirectTo: 'match-abandoned', pathMatch: 'full' }
 ];

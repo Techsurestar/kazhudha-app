@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.modal-screen {
+  background: radial-gradient(circle at 50% 15%, #0c3527 0%, #072218 45%, #03100b 100%);
+}
+
+.confirmation-card {
+  background: rgba(3, 28, 16, 0.95);
+  border: 1.5px solid #facc15;
+  box-shadow: 0 0 25px rgba(234, 179, 8, 0.35), inset 0 0 15px rgba(234, 179, 8, 0.06);
+  border-radius: 1.75rem;
+}
+
+.watermark-card {
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalFadeIn 0.25s ease-out forwards;
+}
+
+.animate-modal-card {
+  animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+app-button ::ng-deep .app-btn {
+  border-radius: 9999px;
+  box-shadow: 0 4px 20px rgba(234, 179, 8, 0.4);
+}
