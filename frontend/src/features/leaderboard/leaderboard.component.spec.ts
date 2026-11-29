@@ -122,26 +122,26 @@ describe('LeaderboardComponent', () => {
     expect(pagePlayers[1].points).toBe(770);
   });
 
-  it('should display current user highlighted row with "You" badge and rank 25 when not in current page', () => {
+  it('should display current user highlighted row with "You" badge and rank 11 when not in current page', () => {
     const user = component.currentUser();
     expect(user).toBeDefined();
-    expect(user.rank).toBe(25);
+    expect(user.rank).toBe(11);
     expect(user.userBadge).toBe('You');
-    expect(user.points).toBe(320);
+    expect(user.points).toBe(0);
 
-    // On Page 1, rank 25 is not on the page
+    // On Page 1, rank 11 is not on the page (table has ranks 4 to 10)
     expect(component.isCurrentUserInPage()).toBe(false);
 
     const el = fixture.nativeElement as HTMLElement;
     const userCard = el.querySelector('.current-user-card');
     expect(userCard).not.toBeNull();
     expect(userCard?.textContent).toContain('You');
-    expect(userCard?.textContent).toContain('25');
+    expect(userCard?.textContent).toContain('11');
   });
 
   it('should highlight corresponding row in page and suppress separate bottom row when user position is in current page', () => {
-    // Navigate to page 3 where ranks 21 to 30 are displayed (contains user rank 25)
-    component.setPage(3);
+    // Navigate to page 2 where rank 11 is displayed
+    component.setPage(2);
     fixture.detectChanges();
 
     expect(component.isCurrentUserInPage()).toBe(true);
@@ -150,7 +150,7 @@ describe('LeaderboardComponent', () => {
     const cards = el.querySelectorAll('.current-user-card');
     // Exactly one highlighted row should exist (inside the table, not a duplicate bottom row)
     expect(cards.length).toBe(1);
-    expect(cards[0].textContent).toContain('25');
+    expect(cards[0].textContent).toContain('11');
     expect(cards[0].textContent).toContain('You');
   });
 
@@ -162,8 +162,8 @@ describe('LeaderboardComponent', () => {
     // On page 1, guest player should not see any highlighted card
     expect(el.querySelector('.current-user-card')).toBeNull();
 
-    // On page 3, guest player should not see any highlighted card in the table either
-    component.setPage(3);
+    // On page 2, guest player should not see any highlighted card in the table either
+    component.setPage(2);
     fixture.detectChanges();
     expect(el.querySelector('.current-user-card')).toBeNull();
   });
@@ -197,9 +197,9 @@ describe('LeaderboardComponent', () => {
     fixture.detectChanges();
     expect(component.currentPage()).toBe(1);
 
-    component.setPage(5);
+    component.setPage(2);
     fixture.detectChanges();
-    expect(component.currentPage()).toBe(5);
+    expect(component.currentPage()).toBe(2);
   });
 
   it('should not render a back button in the header', () => {

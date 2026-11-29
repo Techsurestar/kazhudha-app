@@ -1,5 +1,4 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, from } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
@@ -12,6 +11,22 @@ import type {
   LeaderboardPageResult,
   DonkeyAccessory,
 } from '../models/leaderboard.model';
+
+/**
+ * 10 seeded player profiles matching supabase/migration/009_seed_dummy_profiles.sql
+ */
+export const SEEDED_DUMMY_PROFILES = [
+  { id: '11111111-1111-4000-8000-000000000001', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.jpeg', xp: 5200, points: 1240 },
+  { id: '11111111-1111-4000-8000-000000000002', username: 'LuckyAce98', avatar_url: '/avatar/avatar.jpeg', xp: 3600, points: 1080 },
+  { id: '11111111-1111-4000-8000-000000000003', username: 'CardMaster21', avatar_url: '/avatar/avatar.jpeg', xp: 2200, points: 940 },
+  { id: '11111111-1111-4000-8000-000000000004', username: 'CleverKazhudha19', avatar_url: '/avatar/avatar.jpeg', xp: 1800, points: 810 },
+  { id: '11111111-1111-4000-8000-000000000005', username: 'JollyJack56', avatar_url: '/avatar/avatar.jpeg', xp: 1400, points: 770 },
+  { id: '11111111-1111-4000-8000-000000000006', username: 'MightyDealer88', avatar_url: '/avatar/avatar.jpeg', xp: 1200, points: 730 },
+  { id: '11111111-1111-4000-8000-000000000007', username: 'GoldenCard73', avatar_url: '/avatar/avatar.jpeg', xp: 950, points: 690 },
+  { id: '11111111-1111-4000-8000-000000000008', username: 'SneakyDonkey33', avatar_url: '/avatar/avatar.jpeg', xp: 850, points: 650 },
+  { id: '11111111-1111-4000-8000-000000000009', username: 'AceBlaster55', avatar_url: '/avatar/avatar.jpeg', xp: 750, points: 610 },
+  { id: '11111111-1111-4000-8000-000000000010', username: 'TurboDonkey11', avatar_url: '/avatar/avatar.jpeg', xp: 650, points: 580 },
+];
 
 @Injectable({
   providedIn: 'root',
@@ -37,16 +52,39 @@ export class LeaderboardService {
   }
 
   /**
-   * Fetches the leaderboard from backend Express API or directly from Supabase tables,
-   * with seamless fallback to offline mock dataset.
+   * Helper to resolve the active SupabaseClient instance
+   */
+  public getSupabaseClient() {
+    return this.authService.client;
+  }
+
+  /**
+   * Fetches the leaderboard directly from the Supabase server tables,
+   * falling back to the backend API if direct client is unavailable.
    */
   public fetchLeaderboard(
     period: LeaderboardPeriod = 'all-time',
     page: number = 1,
     pageSize: number = 10
   ): Observable<LeaderboardPageResult> {
-    const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
+    const client = this.getSupabaseClient();
+    if (client) {
+      return from(this.fetchFromSupabaseDirect(period, page, pageSize)).pipe(
+        catchError((dbErr) => {
+          console.warn(
+            'Direct Supabase query failed, attempting backend Express API:',
+            dbErr
+          );
+          const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
+          return this.http.get<LeaderboardPageResult>(url, {
+            headers: this.getAuthHeaders(),
+          });
+        }),
+        shareReplay(1)
+      );
+    }
 
+    const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
     return this.http
       .get<LeaderboardPageResult>(url, { headers: this.getAuthHeaders() })
       .pipe(
@@ -58,7 +96,7 @@ export class LeaderboardService {
           return from(this.fetchFromSupabaseDirect(period, page, pageSize)).pipe(
             catchError((dbErr) => {
               console.warn(
-                'Direct Supabase query failed, falling back to local dataset:',
+                'Direct Supabase query failed, returning empty dataset:',
                 dbErr
               );
               return of(this.getLeaderboardData(period, page, pageSize));
@@ -70,14 +108,14 @@ export class LeaderboardService {
   }
 
   /**
-   * Direct fallback query to public.profiles and public.match_participants via Supabase client
+   * Direct query to public.profiles and public.match_participants via Supabase client
    */
-  private async fetchFromSupabaseDirect(
+  public async fetchFromSupabaseDirect(
     period: LeaderboardPeriod,
     page: number,
     pageSize: number
   ): Promise<LeaderboardPageResult> {
-    const client = this.authService.client;
+    const client = this.getSupabaseClient();
     if (!client) {
       return this.getLeaderboardData(period, page, pageSize);
     }
@@ -114,10 +152,6 @@ export class LeaderboardService {
       const profiles = (!profilesRes.error && Array.isArray(profilesRes.data)) ? profilesRes.data : [];
       const participants = (!participantsRes.error && Array.isArray(participantsRes.data)) ? participantsRes.data : [];
 
-      if (profiles.length === 0 && participants.length === 0) {
-        return this.getLeaderboardData(period, page, pageSize);
-      }
-
       return this.buildLeaderboardFromProfilesAndParticipants(
         profiles,
         participants,
@@ -148,7 +182,7 @@ export class LeaderboardService {
     const currentUserId = authUser?.id;
 
     // Aggregate period/all-time scores from participants (excluding bots)
-    // Points always reflect matchScore (final_score from match_participants)
+    // Points reflect matchScore (final_score from match_participants)
     const periodScoresByUserId: Record<string, number> = {};
     const displayNamesByUserId: Record<string, string> = {};
 
@@ -176,10 +210,14 @@ export class LeaderboardService {
       isRealUser: boolean;
     }>();
 
-    // Map profiles: points strictly reflect matchScore (fallback to xp only in tests when participants is empty)
+    // Map profiles: for all-time, fall back to profile points/xp if no match score exists
     for (const p of profiles) {
       const isCurrent = currentUserId ? p.id === currentUserId : false;
-      const pts = periodScoresByUserId[p.id] ?? (participants.length === 0 ? Number(p.xp || 0) : 0);
+      const basePts = Number(p.points !== undefined ? p.points : (p.xp || 0));
+      const matchScore = periodScoresByUserId[p.id];
+      const pts = matchScore !== undefined
+        ? matchScore
+        : (period === 'all-time' ? basePts : Math.round(basePts * periodMult));
 
       const resolvedName =
         (isCurrent && this.authService.displayName() && this.authService.displayName() !== 'Guest Player')
@@ -196,7 +234,7 @@ export class LeaderboardService {
         username: resolvedName,
         points: pts,
         avatarUrl: resolvedAvatar,
-        xp: Number(p.xp || 0),
+        xp: Number(p.xp || pts || 0),
         isCurrentUser: isCurrent,
         userBadge: isCurrent ? 'You' : undefined,
         isRealUser: true,
@@ -212,6 +250,7 @@ export class LeaderboardService {
           username: displayNamesByUserId[userId] || (isCurrent ? (this.authService.displayName() || 'Player123') : `Player_${userId.substring(0, 5)}`),
           points: score,
           avatarUrl: (isCurrent && this.authService.avatarUrl()) ? this.authService.avatarUrl() : '/avatar/avatar.jpeg',
+          xp: score,
           isCurrentUser: isCurrent,
           userBadge: isCurrent ? 'You' : undefined,
           isRealUser: true,
@@ -219,79 +258,22 @@ export class LeaderboardService {
       }
     }
 
-    const hasRealData = profiles.length > 0 || participants.length > 0;
-
-    // If requesting user is authenticated and real data exists, add them if not present
-    if (hasRealData && currentUserId && !realPlayersMap.has(currentUserId)) {
+    // If requesting user is authenticated and not in realPlayersMap, add them
+    if (currentUserId && !realPlayersMap.has(currentUserId)) {
       realPlayersMap.set(currentUserId, {
         id: currentUserId,
         username: this.authService.displayName() || 'Player123',
         points: periodScoresByUserId[currentUserId] || 0,
         avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.jpeg',
+        xp: 0,
         isCurrentUser: true,
         userBadge: 'You',
         isRealUser: true,
       });
     }
 
-    const actualPlayers = Array.from(realPlayersMap.values()).sort((a, b) => b.points - a.points);
-
-    let masterPlayersList: typeof actualPlayers = [];
-
-    if (!hasRealData) {
-      // Empty DB / Offline Fallback (Tier 3): use showcase mockup roster
-      const baseRoster: Array<{ name: string; pts: number; xp: number }> = [
-        { name: 'RoyalDonkey47', pts: 1240, xp: 5200 },
-        { name: 'LuckyAce98', pts: 1080, xp: 3600 },
-        { name: 'CardMaster21', pts: 940, xp: 2200 },
-        { name: 'CleverKazhudha19', pts: 810, xp: 1800 },
-        { name: 'JollyJack56', pts: 770, xp: 1400 },
-        { name: 'MightyDealer88', pts: 730, xp: 1200 },
-        { name: 'GoldenCard73', pts: 690, xp: 950 },
-        { name: 'SneakyDonkey33', pts: 650, xp: 850 },
-        { name: 'AceBlaster55', pts: 610, xp: 750 },
-        { name: 'TurboDonkey11', pts: 580, xp: 650 },
-      ];
-
-      const extraNames = [
-        'ShadowDonkey', 'VettuKing', 'DiamondJack', 'AceHunter', 'SpadeQueen',
-        'TrickMaster', 'BluffKing', 'SilentDealer', 'VelvetCard', 'GoldenHoof',
-        'WildJoker', 'RoyalFlush', 'GrandKazhudha', 'SwiftShedder', 'NightRider',
-      ];
-
-      for (let i = 0; i < baseRoster.length; i++) {
-        const item = baseRoster[i];
-        masterPlayersList.push({
-          id: `bot-roster-${i + 1}`,
-          username: item.name,
-          points: Math.round(item.pts * periodMult),
-          avatarUrl: '/avatar/avatar.jpeg',
-          xp: item.xp,
-          isCurrentUser: false,
-          isRealUser: false,
-        });
-      }
-      let currentScore = Math.round(550 * periodMult);
-      for (let r = 11; masterPlayersList.length < 200; r++) {
-        const nameIdx = (r - 11) % extraNames.length;
-        currentScore = Math.max(10, currentScore - Math.floor((r % 5) + 3));
-        masterPlayersList.push({
-          id: `gen-player-${r}`,
-          username: `${extraNames[nameIdx]}${r}`,
-          points: currentScore,
-          avatarUrl: '/avatar/avatar.jpeg',
-          xp: currentScore * 2,
-          isCurrentUser: false,
-          isRealUser: false,
-        });
-      }
-    } else {
-      // Tier 2: Real DB data exists: strictly actual database players (0 filler bots, matching Tier 1)
-      masterPlayersList = [...actualPlayers];
-    }
-
-    // Sort all players descending by points
-    const sortedList = masterPlayersList.sort((a, b) => b.points - a.points);
+    // Strictly actual database players descending by points (Mock Roster Tier removed)
+    const sortedList = Array.from(realPlayersMap.values()).sort((a, b) => b.points - a.points);
 
     // Accessory styles mapped to ranks
     const rankAccessories: DonkeyAccessory[] = [
@@ -301,7 +283,7 @@ export class LeaderboardService {
 
     // Assign final ranks and accessories
     const rankedPlayers: LeaderboardPlayer[] = sortedList.map((item, idx) => {
-      const xp = item.xp ?? Math.max(100, item.points * 3);
+      const xp = item.xp ?? Math.max(100, item.points);
       const progress = calculateRankProgress(xp);
       const crownUrl = `/assets/${progress.currentRank.id}_crown.webp`;
       return {
@@ -324,19 +306,19 @@ export class LeaderboardService {
 
     let currentUser = rankedPlayers.find((p) => p.isCurrentUser);
     if (!currentUser) {
-      const userXp = 750;
+      const userXp = 0;
       const userProgress = calculateRankProgress(userXp);
       currentUser = {
-        rank: hasRealData ? totalPlayers + 1 : 25,
+        rank: totalPlayers + 1,
         id: currentUserId || 'guest-current-user',
-        username: this.authService.displayName() || (currentUserId ? 'Player' : 'Guest Player'),
-        points: hasRealData ? 0 : Math.round(320 * periodMult),
+        username: this.authService.displayName() || (currentUserId ? 'Player123' : 'Guest Player'),
+        points: 0,
         avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.jpeg',
         xp: userXp,
         crownUrl: `/assets/${userProgress.currentRank.id}_crown.webp`,
         accessoryType: 'sunglasses',
-        isCurrentUser: true,
-        userBadge: 'You',
+        isCurrentUser: !!currentUserId,
+        userBadge: currentUserId ? 'You' : undefined,
       };
     }
 
@@ -372,9 +354,9 @@ export class LeaderboardService {
    */
   public buildLeaderboardFromProfiles(
     profiles: any[],
-    period: LeaderboardPeriod,
-    page: number,
-    pageSize: number
+    period: LeaderboardPeriod = 'all-time',
+    page: number = 1,
+    pageSize: number = 10
   ): LeaderboardPageResult {
     return this.buildLeaderboardFromProfilesAndParticipants(
       profiles,
@@ -386,13 +368,13 @@ export class LeaderboardService {
   }
 
   /**
-   * Synchronous mock generator (used for immediate render and fallback)
+   * Synchronous fallback dataset derived from seeded player profiles
    */
   public getLeaderboardData(
     period: LeaderboardPeriod = 'all-time',
     page: number = 1,
     pageSize: number = 10
   ): LeaderboardPageResult {
-    return this.buildLeaderboardFromProfiles([], period, page, pageSize);
+    return this.buildLeaderboardFromProfiles(SEEDED_DUMMY_PROFILES, period, page, pageSize);
   }
 }

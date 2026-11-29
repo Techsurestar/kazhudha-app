@@ -125,7 +125,14 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   });
 
   /** Visible pagination numbers */
-  readonly paginationPages = [1, 2, 3, 4, 5];
+  readonly paginationPages = computed(() => {
+    const total = this.leaderboardData().totalPages || 1;
+    const pages: number[] = [];
+    for (let i = 1; i <= Math.min(total, 5); i++) {
+      pages.push(i);
+    }
+    return pages;
+  });
 
   private fetchSub?: Subscription;
 

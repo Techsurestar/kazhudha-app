@@ -194,6 +194,18 @@
       <section class="mt-2.5 flex-1 flex flex-col flex-shrink-0" aria-label="Player Rankings List">
         <div class="rankings-table-card rounded-2xl p-2.5 sm:p-3 shadow-2xl backdrop-blur-md flex flex-col">
 
+          <!-- Loading Indicator -->
+          @if (isLoading() && leaderboardData().totalPlayers === 0) {
+            <div class="flex flex-col items-center justify-center py-8 text-slate-400 space-y-2">
+              <div class="w-6 h-6 border-2 border-[#eab308] border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-xs font-semibold text-slate-300">Loading rankings...</span>
+            </div>
+          } @else if (pagePlayers().length === 0 && !rankOnePlayer()) {
+            <div class="flex flex-col items-center justify-center py-8 text-slate-400 space-y-1">
+              <span class="text-xs font-semibold text-slate-300">No rankings available yet.</span>
+            </div>
+          }
+
           <!-- Table Rows (Paginated List) -->
           <div class="space-y-1.5">
             @for (player of pagePlayers(); track player.id) {
@@ -287,8 +299,8 @@
             </svg>
           </button>
 
-          <!-- Page Numbers 1 to 5 -->
-          @for (p of paginationPages; track p) {
+          <!-- Page Numbers 1 to min(5, totalPages) -->
+          @for (p of paginationPages(); track p) {
             <button type="button"
                     (click)="setPage(p)"
                     class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-black transition-all cursor-pointer focus:outline-none flex items-center justify-center"
@@ -297,16 +309,18 @@
             </button>
           }
 
-          <!-- Ellipsis -->
-          <span class="text-slate-400 text-xs px-0.5">...</span>
+          @if (leaderboardData().totalPages > 5) {
+            <!-- Ellipsis -->
+            <span class="text-slate-400 text-xs px-0.5">...</span>
 
-          <!-- Last Page (20) -->
-          <button type="button"
-                  (click)="setPage(20)"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-black transition-all cursor-pointer focus:outline-none flex items-center justify-center"
-                  [ngClass]="currentPage() === 20 ? 'bg-[#f5c518] text-slate-950 shadow-md scale-105' : 'bg-black/40 border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08]'">
-            20
-          </button>
+            <!-- Last Page -->
+            <button type="button"
+                    (click)="setPage(leaderboardData().totalPages)"
+                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-black transition-all cursor-pointer focus:outline-none flex items-center justify-center"
+                    [ngClass]="currentPage() === leaderboardData().totalPages ? 'bg-[#f5c518] text-slate-950 shadow-md scale-105' : 'bg-black/40 border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08]'">
+              {{ leaderboardData().totalPages }}
+            </button>
+          }
 
           <!-- Next Button -->
           <button type="button"

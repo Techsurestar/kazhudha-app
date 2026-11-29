@@ -10,7 +10,14 @@ describe('LeaderboardService', () => {
   let service: LeaderboardService;
   let httpMock: HttpTestingController;
 
-  const mockAuthService = {
+  const mockAuthService: {
+    isAuthenticated: any;
+    currentUser: any;
+    displayName: any;
+    avatarUrl: any;
+    session: any;
+    client: any;
+  } = {
     isAuthenticated: signal(true),
     currentUser: signal({ id: 'user-xyz-999' }),
     displayName: signal('LegendaryDonkey'),
@@ -37,7 +44,7 @@ describe('LeaderboardService', () => {
     httpMock.verify();
   });
 
-  it('should call backend /api/leaderboard with Authorization header', () => {
+  it('should call backend /api/leaderboard with Authorization header when no direct client', () => {
     service.fetchLeaderboard('all-time', 1, 10).subscribe((res) => {
       expect(res.topThree.length).toBe(3);
     });
@@ -53,24 +60,62 @@ describe('LeaderboardService', () => {
         { rank: 3, username: 'CardMaster21', points: 940 },
       ],
       pagePlayers: [],
-      currentUser: { rank: 25, username: 'LegendaryDonkey', points: 320 },
+      currentUser: { rank: 11, username: 'LegendaryDonkey', points: 320 },
       currentPage: 1,
-      totalPages: 20,
-      totalPlayers: 200,
+      totalPages: 1,
+      totalPlayers: 10,
       startIndex: 1,
       endIndex: 10,
     });
   });
 
-  it('should fall back to local dataset if backend API fails', () => {
+  it('should fall back to seeded dataset if backend API fails', () => {
     service.fetchLeaderboard('all-time', 1, 10).subscribe((res) => {
       expect(res).toBeDefined();
       expect(res.topThree[0].username).toBe('RoyalDonkey47');
-      expect(res.totalPlayers).toBe(200);
+      expect(res.totalPlayers).toBe(11); // 10 seeded dummy players + current user
     });
 
     const req = httpMock.expectOne((r) => r.url.includes('/leaderboard'));
     req.error(new ProgressEvent('Network error'));
+  });
+
+  it('should query Supabase direct when client is available', async () => {
+    const mockClient: any = {
+      from: (table: string) => ({
+        select: () => {
+          if (table === 'profiles') {
+            return {
+              limit: async () => ({
+                data: [
+                  { id: 'u1', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.jpeg', xp: 1240 },
+                  { id: 'u2', username: 'LuckyAce98', avatar_url: '/avatar/avatar.jpeg', xp: 1080 },
+                  { id: 'u3', username: 'CardMaster21', avatar_url: '/avatar/avatar.jpeg', xp: 940 },
+                ],
+                error: null,
+              }),
+            };
+          }
+          return {
+            neq: () => ({
+              gte: () => Promise.resolve({ data: [], error: null }),
+              then: (fn: any) => Promise.resolve({ data: [], error: null }).then(fn),
+            }),
+            then: (fn: any) => Promise.resolve({ data: [], error: null }).then(fn),
+          };
+        },
+      }),
+    };
+
+    mockAuthService.client = mockClient;
+
+    const res = await service.fetchFromSupabaseDirect('all-time', 1, 10);
+    expect(res.topThree.length).toBe(3);
+    expect(res.topThree[0].username).toBe('RoyalDonkey47');
+    expect(res.topThree[0].points).toBe(1240);
+    expect(res.totalPlayers).toBe(4); // 3 profiles + 1 current user
+
+    mockAuthService.client = null;
   });
 
   it('should correctly build leaderboard dataset from Supabase profiles', () => {
