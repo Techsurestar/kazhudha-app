@@ -9,6 +9,7 @@ export interface LeaderboardPlayerDTO {
   username: string;
   points: number;
   avatarUrl: string;
+  xp?: number;
   accessoryType?: string;
   isCurrentUser?: boolean;
   userBadge?: string;
@@ -97,7 +98,6 @@ export class LeaderboardBackendService {
     // 3. Aggregate period and all-time scores from participants (excluding bots)
     // Points always reflect matchScore (final_score from match_participants)
     const periodScoresByUserId: Record<string, number> = {};
-    const displayNamesByUserId: Record<string, string> = {};
 
     for (const p of dbParticipants) {
       if (p.player_type?.toUpperCase() === 'BOT') {
@@ -106,11 +106,11 @@ export class LeaderboardBackendService {
       const matchScore = Number(p.final_score !== undefined && p.final_score !== null ? p.final_score : (p.xp_earned || 0));
       if (p.user_id) {
         periodScoresByUserId[p.user_id] = (periodScoresByUserId[p.user_id] || 0) + matchScore;
-        if (p.display_name && !displayNamesByUserId[p.user_id]) {
-          displayNamesByUserId[p.user_id] = p.display_name;
-        }
       }
     }
+
+    const periodMult =
+      period === 'this-week' ? 0.35 : period === 'this-month' ? 0.72 : 1.0;
 
     // 4. Build actual database players list (without dummy roster characters or bots)
     const realPlayersMap = new Map<string, {
@@ -118,6 +118,7 @@ export class LeaderboardBackendService {
       username: string;
       points: number;
       avatarUrl: string;
+      xp?: number;
       isCurrentUser: boolean;
       userBadge?: string;
       isRealUser: boolean;
@@ -126,12 +127,17 @@ export class LeaderboardBackendService {
     // Add registered users from profiles
     for (const p of dbProfiles) {
       const isCurrent = requestUserId ? p.id === requestUserId : false;
-      const pts = periodScoresByUserId[p.id] || 0;
+      const basePts = Number(p.points !== undefined ? p.points : (p.xp || 0));
+      const matchScore = periodScoresByUserId[p.id];
+      const pts = matchScore !== undefined
+        ? matchScore
+        : (period === 'all-time' ? basePts : Math.round(basePts * periodMult));
 
+      // Player name strictly from profiles.username (single source of truth)
       const resolvedName =
-        (isCurrent && requestDisplayName)
-          ? requestDisplayName
-          : (displayNamesByUserId[p.id] || p.username || (isCurrent ? 'Player123' : `Player_${p.id.substring(0, 5)}`));
+        (p.username && p.username.trim())
+          ? p.username.trim()
+          : ((isCurrent && requestDisplayName) ? requestDisplayName : (isCurrent ? 'Player123' : `Player_${p.id.substring(0, 5)}`));
 
       const resolvedAvatar =
         (isCurrent && requestAvatarUrl)
@@ -143,6 +149,7 @@ export class LeaderboardBackendService {
         username: resolvedName,
         points: pts,
         avatarUrl: resolvedAvatar,
+        xp: Number(p.xp || pts || 0),
         isCurrentUser: isCurrent,
         userBadge: isCurrent ? 'You' : undefined,
         isRealUser: true,
@@ -155,9 +162,10 @@ export class LeaderboardBackendService {
         const isCurrent = requestUserId ? userId === requestUserId : false;
         realPlayersMap.set(userId, {
           id: userId,
-          username: displayNamesByUserId[userId] || (isCurrent ? (requestDisplayName || 'Player123') : `Player_${userId.substring(0, 5)}`),
+          username: isCurrent ? (requestDisplayName || 'Player123') : `Player_${userId.substring(0, 5)}`,
           points: score,
           avatarUrl: (isCurrent && requestAvatarUrl) ? requestAvatarUrl : '/avatar/avatar.jpeg',
+          xp: score,
           isCurrentUser: isCurrent,
           userBadge: isCurrent ? 'You' : undefined,
           isRealUser: true,
@@ -196,6 +204,7 @@ export class LeaderboardBackendService {
       username: item.username,
       points: item.points,
       avatarUrl: item.avatarUrl,
+      xp: item.xp,
       accessoryType: rankAccessories[idx] || 'sunglasses',
       isCurrentUser: item.isCurrentUser,
       userBadge: item.userBadge,

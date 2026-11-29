@@ -59,49 +59,58 @@ export class LeaderboardService {
   }
 
   /**
-   * Fetches the leaderboard directly from the Supabase server tables,
-   * falling back to the backend API if direct client is unavailable.
+   * Fetches the leaderboard directly from the Supabase server tables for authenticated users,
+   * or routes through the backend Express API (service role key) for guest players to bypass RLS.
    */
   public fetchLeaderboard(
     period: LeaderboardPeriod = 'all-time',
     page: number = 1,
     pageSize: number = 10
   ): Observable<LeaderboardPageResult> {
+    const isAuth = this.authService.isAuthenticated();
     const client = this.getSupabaseClient();
-    if (client) {
+    const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
+
+    // 1. Authenticated users: direct Supabase query has authenticated RLS permissions
+    if (isAuth && client) {
       return from(this.fetchFromSupabaseDirect(period, page, pageSize)).pipe(
         catchError((dbErr) => {
           console.warn(
             'Direct Supabase query failed, attempting backend Express API:',
             dbErr
           );
-          const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
           return this.http.get<LeaderboardPageResult>(url, {
             headers: this.getAuthHeaders(),
-          });
+          }).pipe(
+            catchError(() => of(this.getLeaderboardData(period, page, pageSize)))
+          );
         }),
         shareReplay(1)
       );
     }
 
-    const url = `${this.baseUrl}/leaderboard?period=${period}&page=${page}&pageSize=${pageSize}`;
+    // 2. Guest / unauthenticated users (or when client unavailable):
+    // Call backend Express API which uses the service role key to query public.profiles securely without RLS limitations
     return this.http
       .get<LeaderboardPageResult>(url, { headers: this.getAuthHeaders() })
       .pipe(
         catchError((err) => {
           console.warn(
-            'Backend leaderboard API error, attempting direct Supabase query:',
+            'Backend leaderboard API error, attempting direct Supabase query or fallback:',
             err
           );
-          return from(this.fetchFromSupabaseDirect(period, page, pageSize)).pipe(
-            catchError((dbErr) => {
-              console.warn(
-                'Direct Supabase query failed, returning empty dataset:',
-                dbErr
-              );
-              return of(this.getLeaderboardData(period, page, pageSize));
-            })
-          );
+          if (client) {
+            return from(this.fetchFromSupabaseDirect(period, page, pageSize)).pipe(
+              catchError((dbErr) => {
+                console.warn(
+                  'Direct Supabase query failed, returning fallback dataset:',
+                  dbErr
+                );
+                return of(this.getLeaderboardData(period, page, pageSize));
+              })
+            );
+          }
+          return of(this.getLeaderboardData(period, page, pageSize));
         }),
         shareReplay(1)
       );
@@ -152,6 +161,12 @@ export class LeaderboardService {
       const profiles = (!profilesRes.error && Array.isArray(profilesRes.data)) ? profilesRes.data : [];
       const participants = (!participantsRes.error && Array.isArray(participantsRes.data)) ? participantsRes.data : [];
 
+      // If profiles query returned no profiles (e.g. unauthenticated/guest user blocked by RLS),
+      // throw an error so fetchLeaderboard falls back to the backend Express API (which uses service role key)
+      if (profiles.length === 0) {
+        throw new Error('Supabase direct query returned 0 profiles (RLS restriction)');
+      }
+
       return this.buildLeaderboardFromProfilesAndParticipants(
         profiles,
         participants,
@@ -161,7 +176,7 @@ export class LeaderboardService {
       );
     } catch (err) {
       console.warn('LeaderboardService: fetchFromSupabaseDirect failed', err);
-      return this.getLeaderboardData(period, page, pageSize);
+      throw err;
     }
   }
 
@@ -184,7 +199,6 @@ export class LeaderboardService {
     // Aggregate period/all-time scores from participants (excluding bots)
     // Points reflect matchScore (final_score from match_participants)
     const periodScoresByUserId: Record<string, number> = {};
-    const displayNamesByUserId: Record<string, string> = {};
 
     for (const p of participants) {
       if (p.player_type?.toUpperCase() === 'BOT') {
@@ -193,9 +207,6 @@ export class LeaderboardService {
       const matchScore = Number(p.final_score !== undefined && p.final_score !== null ? p.final_score : (p.xp_earned || 0));
       if (p.user_id) {
         periodScoresByUserId[p.user_id] = (periodScoresByUserId[p.user_id] || 0) + matchScore;
-        if (p.display_name && !displayNamesByUserId[p.user_id]) {
-          displayNamesByUserId[p.user_id] = p.display_name;
-        }
       }
     }
 
@@ -219,10 +230,10 @@ export class LeaderboardService {
         ? matchScore
         : (period === 'all-time' ? basePts : Math.round(basePts * periodMult));
 
-      const resolvedName =
-        (isCurrent && this.authService.displayName() && this.authService.displayName() !== 'Guest Player')
-          ? this.authService.displayName()
-          : (displayNamesByUserId[p.id] || p.username || (isCurrent ? 'Player123' : `Player_${p.id.substring(0, 5)}`));
+      // Player name strictly from profiles.username (single source of truth)
+      const resolvedName = (p.username && p.username.trim())
+        ? p.username.trim()
+        : (isCurrent ? (this.authService.displayName() || 'Player123') : `Player_${p.id.substring(0, 5)}`);
 
       const resolvedAvatar =
         (isCurrent && this.authService.avatarUrl())
@@ -247,7 +258,7 @@ export class LeaderboardService {
         const isCurrent = currentUserId ? userId === currentUserId : false;
         realPlayersMap.set(userId, {
           id: userId,
-          username: displayNamesByUserId[userId] || (isCurrent ? (this.authService.displayName() || 'Player123') : `Player_${userId.substring(0, 5)}`),
+          username: isCurrent ? (this.authService.displayName() || 'Player123') : `Player_${userId.substring(0, 5)}`,
           points: score,
           avatarUrl: (isCurrent && this.authService.avatarUrl()) ? this.authService.avatarUrl() : '/avatar/avatar.jpeg',
           xp: score,

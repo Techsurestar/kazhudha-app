@@ -142,4 +142,68 @@ describe('LeaderboardService', () => {
     expect(result.totalPlayers).toBe(3);
     expect(result.topThree.some((p) => p.username === 'RoyalDonkey47')).toBe(false);
   });
+
+  it('should strictly use profiles.username over match_participants display_name (Google username/email)', () => {
+    const mockProfiles = [
+      {
+        id: 'db-user-1',
+        username: 'MysticFalcon4821',
+        avatar_url: '/avatar/avatar.jpeg',
+        xp: 1500,
+      },
+    ];
+    const mockParticipants = [
+      {
+        user_id: 'db-user-1',
+        display_name: 'john.doe.google',
+        player_type: 'HUMAN',
+        final_score: 500,
+      },
+    ];
+
+    const result = service.buildLeaderboardFromProfilesAndParticipants(
+      mockProfiles,
+      mockParticipants,
+      'all-time',
+      1,
+      10
+    );
+
+    expect(result.topThree[0].username).toBe('MysticFalcon4821');
+    expect(result.topThree[0].username).not.toBe('john.doe.google');
+  });
+
+  it('should route to backend Express API when viewing as a guest player to bypass RLS restrictions', () => {
+    mockAuthService.isAuthenticated.set(false);
+    mockAuthService.currentUser.set(null);
+    mockAuthService.session.set(null);
+
+    service.fetchLeaderboard('all-time', 1, 10).subscribe((res) => {
+      expect(res.topThree[0].username).toBe('RoyalDonkey47');
+    });
+
+    const req = httpMock.expectOne((r) => r.url.includes('/leaderboard'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.has('Authorization')).toBe(false);
+
+    req.flush({
+      topThree: [
+        { rank: 1, username: 'RoyalDonkey47', points: 1240 },
+        { rank: 2, username: 'LuckyAce98', points: 1080 },
+        { rank: 3, username: 'CardMaster21', points: 940 },
+      ],
+      pagePlayers: [],
+      currentUser: { rank: 12, username: 'Guest Player', points: 0 },
+      currentPage: 1,
+      totalPages: 1,
+      totalPlayers: 11,
+      startIndex: 1,
+      endIndex: 10,
+    });
+
+    // Reset back
+    mockAuthService.isAuthenticated.set(true);
+    mockAuthService.currentUser.set({ id: 'user-xyz-999' });
+    mockAuthService.session.set({ access_token: 'fake-jwt-token' } as any);
+  });
 });

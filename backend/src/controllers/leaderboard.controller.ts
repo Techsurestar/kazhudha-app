@@ -21,9 +21,7 @@ export class LeaderboardController {
 
       const verifiedUser = (req as AuthRequest).user;
       const requestUserId = verifiedUser?.id;
-      const requestDisplayName =
-        (req.query.displayName as string) ||
-        (verifiedUser?.email ? verifiedUser.email.split('@')[0] : undefined);
+      const requestDisplayName = (req.query.displayName as string) || undefined;
       const requestAvatarUrl = (req.query.avatarUrl as string) || undefined;
 
       const result = await this.leaderboardService.getLeaderboard(

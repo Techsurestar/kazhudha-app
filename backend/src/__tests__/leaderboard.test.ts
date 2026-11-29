@@ -107,6 +107,22 @@ describe('LeaderboardBackendService', () => {
     expect(result.topThree[2].points).toBe(100);
   });
 
+  it('should strictly prioritize profiles.username over match_participants.display_name (e.g. google account name/email)', async () => {
+    const mockProfiles = [
+      { id: 'user-google-1', username: 'ThematicPlayer42', xp: 500 },
+    ];
+    const mockParticipants = [
+      { user_id: 'user-google-1', display_name: 'google.user.name', player_type: 'HUMAN', final_score: 250 },
+    ];
+
+    const mockSupabase = createMockSupabase(mockProfiles, mockParticipants);
+    const service = new LeaderboardBackendService(mockSupabase);
+
+    const result = await service.getLeaderboard('all-time', 1, 10, 'other-user');
+    expect(result.topThree[0].username).toBe('ThematicPlayer42');
+    expect(result.topThree[0].username).not.toBe('google.user.name');
+  });
+
   it('should support pagination on later pages with actual database players', async () => {
     // 15 actual database profiles with match participants
     const mockProfiles = Array.from({ length: 15 }, (_, i) => ({
@@ -214,7 +230,7 @@ describe('LeaderboardController', () => {
       2,
       10,
       'auth-user-1',
-      'test',
+      undefined,
       undefined
     );
     expect(res.json).toHaveBeenCalled();

@@ -24,8 +24,7 @@ export function createGameRoutes(
         // Authenticated user ID is strictly derived from the verified token
         userId: verifiedUser ? verifiedUser.id : undefined,
         displayName:
-          req.body?.displayName ||
-          (verifiedUser?.email ? verifiedUser.email.split('@')[0] : 'Player 1 (You)'),
+          req.body?.displayName || 'Player 1 (You)',
         avatarUrl:
           req.body?.avatarUrl || '/avatar/avatar.jpeg',
       };
