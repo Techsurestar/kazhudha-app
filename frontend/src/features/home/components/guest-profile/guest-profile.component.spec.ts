@@ -100,24 +100,16 @@ describe('GuestProfileComponent', () => {
     expect(xpWithLaurelImg).not.toBeNull();
   });
 
-  it('should render action buttons for Google and Home in the same row', () => {
+  it('should render action button for Continue with Google and not render Play as Guest', () => {
     const el = fixture.nativeElement as HTMLElement;
     const googleBtn = el.querySelector('.google-btn');
-    const homeBtn = el.querySelector('.secondary-home-btn');
     const emailBtn = el.querySelector('.email-pill-btn');
 
     expect(googleBtn?.textContent).toContain('Continue with Google');
-    expect(homeBtn?.textContent).toContain('Home');
     expect(emailBtn).toBeNull();
     expect(el.textContent).not.toContain('Continue with Email');
     expect(el.textContent).not.toContain('Maybe Later');
     expect(el.textContent).not.toContain('Play as Guest');
-
-    // Both buttons should be in the same row flex container
-    const row = googleBtn?.parentElement;
-    expect(row).not.toBeNull();
-    expect(row?.classList.contains('flex')).toBe(true);
-    expect(row?.contains(homeBtn as Node)).toBe(true);
   });
 
   it('should emit continueWithGoogle when Google button is clicked', () => {
@@ -129,16 +121,6 @@ describe('GuestProfileComponent', () => {
     expect(emitted).toBe(true);
   });
 
-  it('should emit home and navigate to home when Home button is clicked', () => {
-    let homeEmitted = false;
-    component.home.subscribe(() => { homeEmitted = true; });
-
-    const homeBtn = (fixture.nativeElement.querySelector('.secondary-home-btn button') || fixture.nativeElement.querySelector('.secondary-home-btn')) as HTMLElement;
-    homeBtn.click();
-    expect(homeEmitted).toBe(true);
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
-  });
-
   it('should navigate to game when onPlayAsGuest is called directly', () => {
     let played = false;
     component.playAsGuest.subscribe(() => { played = true; });
@@ -148,10 +130,11 @@ describe('GuestProfileComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/game']);
   });
 
-  it('should render the bottom navigation component', () => {
+  it('should render the bottom navigation component pinned at the bottom', () => {
     const el = fixture.nativeElement as HTMLElement;
     const navEl = el.querySelector('app-bottom-nav');
     expect(navEl).not.toBeNull();
+    expect(navEl?.classList.contains('flex-shrink-0')).toBe(true);
   });
 
   it('should respect custom playerName and avatarSrc inputs', () => {

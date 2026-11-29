@@ -1,10 +1,12 @@
 :host {
   display: block;
+  background-color: #062613;
   height: 100dvh;
   max-height: 100dvh;
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  position: relative;
 }
 
 .profile-screen {
@@ -51,12 +53,22 @@
     inset 0 1px 1px rgba(255, 255, 255, 0.08);
 }
 
-/* Bottom Navigation Bar */
-.bottom-nav-bar {
-  background: linear-gradient(180deg, rgba(8, 20, 12, 0.96) 0%, rgba(3, 10, 6, 0.99) 100%);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid rgba(233, 195, 73, 0.18);
-  box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.7);
+/* Custom sleek scrollbar matching leaderboard */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(233, 195, 73, 0.25);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(233, 195, 73, 0.5);
 }
 
 /* Modal Styling */

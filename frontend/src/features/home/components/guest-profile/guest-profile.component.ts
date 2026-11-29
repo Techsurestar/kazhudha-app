@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HomeProfileMetaComponent } from '../home-profile-meta/home-profile-meta.component';
 import { GameplayIconComponent } from '../../../shared/icon/gameplay-icon.component';
-import { HomeIconComponent } from '../../../shared/icon/home-icon.component';
 import { BottomNavComponent } from '../../../shared/bottom-nav/bottom-nav.component';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -15,7 +14,6 @@ import { AuthService } from '../../../../core/services/auth.service';
     CommonModule,
     HomeProfileMetaComponent,
     GameplayIconComponent,
-    HomeIconComponent,
     BottomNavComponent,
     ButtonComponent
   ],

@@ -1,4 +1,4 @@
-<div class="rank-progress-screen min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden relative selection:bg-[#e9c349]/30">
+<div class="rank-progress-screen h-full h-[100dvh] max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
 
   <!-- Background Watermark Playing Cards -->
   <!-- Top Left - Ace of Spades -->
@@ -29,10 +29,10 @@
   <div class="absolute top-36 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
 
   <!-- Main Mobile App Frame Container -->
-  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between relative z-10 overflow-hidden">
+  <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden">
 
     <!-- Scrollable Content -->
-    <div class="flex-1 flex flex-col justify-between px-4 pt-3 pb-6 overflow-y-auto no-scrollbar">
+    <div class="flex-1 flex flex-col px-4 pt-3 pb-2 overflow-y-auto min-h-0 custom-scrollbar">
       <div class="flex flex-col space-y-3">
 
         <!-- Hero Section: Avatar with Radiant Sunburst Halo + Name + Rank Badge -->
@@ -211,31 +211,31 @@
 
       </div>
 
-      <!-- Bottom Action Buttons: Home & Back to Profile in the same row -->
-      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full items-center pt-4 pb-2 flex-shrink-0" aria-label="Screen navigation actions">
-        <!-- Home Button (Secondary, size sm) -->
-        <app-button
-          variant="secondary"
-          size="sm"
-          [fullWidth]="true"
-          (clicked)="handleHome()"
-          aria-label="Home">
-          <home-icon [size]="16" />
-          <span>Home</span>
-        </app-button>
+    </div>
 
-        <!-- Back to Profile Button (Primary, size sm) -->
-        <app-button
-          variant="primary"
-          size="sm"
-          [fullWidth]="true"
-          (clicked)="handleBackToProfile()"
-          aria-label="Back to Profile">
-          <user-icon [size]="16" />
-          <span>Back to Profile</span>
-        </app-button>
-      </div>
+    <!-- Bottom Action Buttons: Home & Back to Profile in the same row -->
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full items-center px-4 pt-2.5 pb-3 flex-shrink-0 z-20 border-t border-emerald-500/20 bg-[#03100b]/95 backdrop-blur-md" aria-label="Screen navigation actions">
+      <!-- Home Button (Secondary, size sm) -->
+      <app-button
+        variant="secondary"
+        size="sm"
+        [fullWidth]="true"
+        (clicked)="handleHome()"
+        aria-label="Home">
+        <home-icon [size]="16" />
+        <span>Home</span>
+      </app-button>
 
+      <!-- Back to Profile Button (Primary, size sm) -->
+      <app-button
+        variant="primary"
+        size="sm"
+        [fullWidth]="true"
+        (clicked)="handleBackToProfile()"
+        aria-label="Back to Profile">
+        <user-icon [size]="16" />
+        <span>Back to Profile</span>
+      </app-button>
     </div>
 
   </div>
