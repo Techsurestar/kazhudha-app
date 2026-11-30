@@ -208,6 +208,47 @@ describe('LeaderboardComponent', () => {
     expect(backBtn).toBeNull();
   });
 
+  it('should only display top 3 players section on page 1 and remove it from page 2 onward', () => {
+    const el = fixture.nativeElement as HTMLElement;
+
+    // Page 1: Top 3 Players section must be present
+    expect(component.currentPage()).toBe(1);
+    expect(el.querySelector('section[aria-label="Top 3 Players"]')).not.toBeNull();
+
+    // Navigate to Page 2: Top 3 Players section must be removed
+    component.setPage(2);
+    fixture.detectChanges();
+
+    expect(component.currentPage()).toBe(2);
+    expect(el.querySelector('section[aria-label="Top 3 Players"]')).toBeNull();
+
+    // Navigate back to Page 1: Top 3 Players section must reappear
+    component.setPage(1);
+    fixture.detectChanges();
+
+    expect(component.currentPage()).toBe(1);
+    expect(el.querySelector('section[aria-label="Top 3 Players"]')).not.toBeNull();
+  });
+
+  it('should display the spinner in the rankings table card while loading and hide table rows', () => {
+    component.isLoading.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const spinner = el.querySelector('app-spinner');
+    expect(spinner).not.toBeNull();
+    expect(el.textContent).toContain('Loading rankings...');
+
+    // While loading, table rows and bottom current user card should not be displayed
+    expect(el.querySelectorAll('.current-user-card').length).toBe(0);
+
+    // After loading completes, spinner disappears and rows render
+    component.isLoading.set(false);
+    fixture.detectChanges();
+    expect(el.querySelector('app-spinner')).toBeNull();
+    expect(el.querySelectorAll('.grid-cols-12').length).toBeGreaterThan(0);
+  });
+
   it('should not render table column headers', () => {
     const el = fixture.nativeElement as HTMLElement;
     const tableCard = el.querySelector('.rankings-table-card');

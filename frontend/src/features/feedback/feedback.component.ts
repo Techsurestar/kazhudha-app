@@ -2,6 +2,7 @@ import { Component, signal, inject, ChangeDetectionStrategy } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FeedbackSuccessModalComponent } from './feedback-success-modal/feedback-success-modal.component';
+import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { FeedbackService, FeedbackRating, FeedbackPayload } from './services/feedback.service';
 
 export type RatingId = FeedbackRating;
@@ -21,7 +22,7 @@ export interface FeedbackCategoryItem {
 @Component({
   selector: 'app-feedback',
   standalone: true,
-  imports: [CommonModule, FeedbackSuccessModalComponent],
+  imports: [CommonModule, FeedbackSuccessModalComponent, SpinnerComponent],
   templateUrl: './feedback.component.html',
   styleUrls: ['./feedback.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

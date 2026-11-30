@@ -1,0 +1,45 @@
+<div
+  [class]="containerClasses()"
+  role="status"
+  [attr.aria-label]="ariaLabel()">
+
+  <!-- SVG Spinner -->
+  <svg
+    class="spinner-svg animate-spin flex-shrink-0"
+    [class]="variantClass()"
+    [style.width.px]="pixelSize()"
+    [style.height.px]="pixelSize()"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true">
+
+    <!-- Circular Track (Muted background) -->
+    <circle
+      class="spinner-track"
+      cx="12"
+      cy="12"
+      r="9.5"
+      stroke="currentColor"
+      [attr.stroke-width]="strokeValue()"
+      opacity="0.2" />
+
+    <!-- Spinning Arc (270-degree arc with rounded end caps) -->
+    <path
+      class="spinner-head"
+      d="M12 2.5 A9.5 9.5 0 1 1 2.5 12"
+      stroke="currentColor"
+      [attr.stroke-width]="strokeValue()"
+      stroke-linecap="round" />
+  </svg>
+
+  <!-- Optional Caption Text -->
+  @if (text()) {
+    <span [class]="textClasses()">
+      {{ text() }}
+    </span>
+  }
+
+  <!-- Screen reader accessible text -->
+  <span class="sr-only">{{ ariaLabel() }}</span>
+</div>

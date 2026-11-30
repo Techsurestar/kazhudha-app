@@ -47,15 +47,15 @@ describe('ButtonComponent', () => {
     expect(btn.classList.contains('w-full')).toBe(false);
   });
 
-  it('should show loading spinner and disable button when loading is true', () => {
+  it('should disable button when loading is true and not render a spinner', () => {
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
     const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
 
-    const spinner = fixture.nativeElement.querySelector('.animate-spin');
-    expect(spinner).not.toBeNull();
+    const spinner = fixture.nativeElement.querySelector('.animate-spin, app-spinner');
+    expect(spinner).toBeNull();
   });
 
   it('should emit clicked event on click when enabled', () => {

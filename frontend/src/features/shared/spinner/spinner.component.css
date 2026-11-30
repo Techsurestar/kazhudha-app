@@ -1,0 +1,62 @@
+:host {
+  vertical-align: middle;
+}
+
+.spinner-svg {
+  transform-origin: center center;
+}
+
+/* Variant color schemes and brand glows */
+.spinner-variant-primary {
+  color: #f5c518;
+  filter: drop-shadow(0 0 5px rgba(245, 197, 24, 0.4));
+}
+
+.spinner-variant-accent {
+  color: #10b981;
+  filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.4));
+}
+
+.spinner-variant-secondary {
+  color: #38bdf8;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.4));
+}
+
+.spinner-variant-white {
+  color: #ffffff;
+}
+
+.spinner-variant-current {
+  color: currentColor;
+}
+
+.spinner-variant-muted {
+  color: #94a3b8;
+}
+
+/* Subtle fade in for overlays */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Fallback accessible screen-reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -67,16 +67,19 @@
       </main>
 
       <!-- Footer Button: Back to Home -->
-      <footer class="z-10 pb-1 pt-3 flex-shrink-0 w-full">
-        <app-button variant="primary"
-                    size="md"
-                    [fullWidth]="true"
-                    (clicked)="onBackToHome()"
-                    aria-label="Back to Home">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current -mt-0.5 flex-shrink-0" viewBox="0 0 24 24">
-            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-          </svg>
-          <span class="font-extrabold text-sm sm:text-base">Back to Home</span>
+      <footer class="z-10 pb-1 pt-3 flex-shrink-0">
+        <app-button
+          variant="primary"
+          size="md"
+          [fullWidth]="true"
+          (clicked)="onBackToHome()"
+          aria-label="Back to Home">
+          <div class="flex items-center justify-center space-x-2">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current -mt-0.5" viewBox="0 0 24 24">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span class="font-extrabold">Back to Home</span>
+          </div>
         </app-button>
       </footer>
 
