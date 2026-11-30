@@ -54,7 +54,10 @@
   </div>
 
   <!-- Playable Hand Fan -->
-  <div class="flex -space-x-[32px] sm:-space-x-5 overflow-x-auto no-scrollbar w-full justify-center px-2 py-2">
+  <div
+    class="flex -space-x-[32px] sm:-space-x-5 overflow-x-auto no-scrollbar w-full px-2 py-2"
+    [class.justify-start]="cards().length >= 14"
+    [class.justify-center]="cards().length < 14">
     @for (card of cards(); track card.suit + '-' + card.rank + '-' + $index; let idx = $index) {
       <button
         type="button"

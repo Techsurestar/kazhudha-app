@@ -356,4 +356,52 @@ describe('HumanHandComponent', () => {
       expect(component.remainingSeconds()).toBe(55);
     });
   });
+
+  describe('Playable Hand Fan justification based on card count', () => {
+    const generateCards = (count: number): HandCard[] => {
+      const suits: Array<'SPADES' | 'HEARTS' | 'DIAMONDS' | 'CLUBS'> = ['SPADES', 'HEARTS', 'DIAMONDS', 'CLUBS'];
+      const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+      const cards: HandCard[] = [];
+      for (let i = 0; i < count; i++) {
+        cards.push({
+          rank: ranks[i % ranks.length],
+          suit: suits[i % suits.length],
+        });
+      }
+      return cards;
+    };
+
+    it('should apply justify-center and not justify-start when card count is less than 14', () => {
+      fixture.componentRef.setInput('cards', generateCards(13));
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const fanContainer = el.querySelector('.overflow-x-auto');
+      expect(fanContainer).not.toBeNull();
+      expect(fanContainer?.classList.contains('justify-center')).toBe(true);
+      expect(fanContainer?.classList.contains('justify-start')).toBe(false);
+    });
+
+    it('should apply justify-start and not justify-center when card count is exactly 14', () => {
+      fixture.componentRef.setInput('cards', generateCards(14));
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const fanContainer = el.querySelector('.overflow-x-auto');
+      expect(fanContainer).not.toBeNull();
+      expect(fanContainer?.classList.contains('justify-start')).toBe(true);
+      expect(fanContainer?.classList.contains('justify-center')).toBe(false);
+    });
+
+    it('should apply justify-start and not justify-center when card count is greater than 14', () => {
+      fixture.componentRef.setInput('cards', generateCards(18));
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const fanContainer = el.querySelector('.overflow-x-auto');
+      expect(fanContainer).not.toBeNull();
+      expect(fanContainer?.classList.contains('justify-start')).toBe(true);
+      expect(fanContainer?.classList.contains('justify-center')).toBe(false);
+    });
+  });
 });

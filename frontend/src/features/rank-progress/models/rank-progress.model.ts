@@ -36,7 +36,7 @@ export const RANK_TIERS: RankTier[] = [
     nextXp: 500,
     crownType: 'gold',
     crownColor: '#f59e0b',
-    iconSrc: 'assets/rookie_crown.webp',
+    iconSrc: 'assets/novice_crown.webp',
     description: 'Starting tier for every ambitious player.'
   },
   {
@@ -46,7 +46,7 @@ export const RANK_TIERS: RankTier[] = [
     nextXp: 1000,
     crownType: 'gold',
     crownColor: '#f59e0b',
-    iconSrc: 'assets/amateur_crown.webp',
+    iconSrc: 'assets/rookie_crown.webp',
     description: 'Proven familiarity with Kazhudha escapes.'
   },
   {
@@ -56,7 +56,7 @@ export const RANK_TIERS: RankTier[] = [
     nextXp: 1500,
     crownType: 'silver',
     crownColor: '#e2e8f0',
-    iconSrc: 'assets/novice_crown.webp',
+    iconSrc: 'assets/amateur_crown.webp',
     description: 'Tactical card play with regular escape wins.'
   },
   {
