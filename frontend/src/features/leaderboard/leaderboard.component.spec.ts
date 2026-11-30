@@ -24,7 +24,7 @@ describe('LeaderboardComponent', () => {
     mockAuthService = {
       isAuthenticated: signal(true),
       displayName: signal('Player123'),
-      avatarUrl: signal('/avatar/avatar.jpeg'),
+      avatarUrl: signal('/avatar/avatar.webp'),
       session: signal({ access_token: 'test-token' }),
       currentUser: signal({ id: 'current-user-25' }),
       client: null,

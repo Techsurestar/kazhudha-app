@@ -58,7 +58,7 @@ describe('HumanHandComponent', () => {
     expect(nameplate?.classList.contains('human-turn-active')).toBe(true);
   });
 
-  it('should render a small square avatar icon with /avatar/avatar.jpeg in the nameplate', () => {
+  it('should render a small square avatar icon with /avatar/avatar.webp in the nameplate', () => {
     fixture.componentRef.setInput('name', 'You');
     fixture.componentRef.setInput('score', 25);
     fixture.componentRef.setInput('cards', mockCards);
@@ -70,7 +70,7 @@ describe('HumanHandComponent', () => {
 
     const avatar = el.querySelector('.nameplate-avatar-box img') as HTMLImageElement;
     expect(avatar).not.toBeNull();
-    expect(avatar.getAttribute('src')).toBe('/avatar/avatar.jpeg');
+    expect(avatar.getAttribute('src')).toBe('/avatar/avatar.webp');
 
     const usernameBar = el.querySelector('.nameplate-username-bar');
     expect(usernameBar?.textContent).toContain('You');

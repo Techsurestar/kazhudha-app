@@ -93,7 +93,7 @@ describe('OpponentSeatComponent', () => {
     expect(el.querySelectorAll('.bot-card-back').length).toBe(0);
   });
 
-  it('should render a small square avatar icon with /avatar/avatar.jpeg in the nameplate', () => {
+  it('should render a small square avatar icon with /avatar/avatar.webp in the nameplate', () => {
     fixture.componentRef.setInput('position', 'top');
     fixture.componentRef.setInput('name', 'Leo');
     fixture.componentRef.setInput('cardCount', 13);
@@ -106,7 +106,7 @@ describe('OpponentSeatComponent', () => {
 
     const avatar = el.querySelector('.nameplate-avatar-box img') as HTMLImageElement;
     expect(avatar).not.toBeNull();
-    expect(avatar.getAttribute('src')).toBe('/avatar/avatar.jpeg');
+    expect(avatar.getAttribute('src')).toBe('/avatar/avatar.webp');
 
     // Username bar
     const usernameBar = el.querySelector('.nameplate-username-bar');

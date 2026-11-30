@@ -16,16 +16,16 @@ import type {
  * 10 seeded player profiles matching supabase/migration/009_seed_dummy_profiles.sql
  */
 export const SEEDED_DUMMY_PROFILES = [
-  { id: '11111111-1111-4000-8000-000000000001', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.jpeg', xp: 5200, points: 1240 },
-  { id: '11111111-1111-4000-8000-000000000002', username: 'LuckyAce98', avatar_url: '/avatar/avatar.jpeg', xp: 3600, points: 1080 },
-  { id: '11111111-1111-4000-8000-000000000003', username: 'CardMaster21', avatar_url: '/avatar/avatar.jpeg', xp: 2200, points: 940 },
-  { id: '11111111-1111-4000-8000-000000000004', username: 'CleverKazhudha19', avatar_url: '/avatar/avatar.jpeg', xp: 1800, points: 810 },
-  { id: '11111111-1111-4000-8000-000000000005', username: 'JollyJack56', avatar_url: '/avatar/avatar.jpeg', xp: 1400, points: 770 },
-  { id: '11111111-1111-4000-8000-000000000006', username: 'MightyDealer88', avatar_url: '/avatar/avatar.jpeg', xp: 1200, points: 730 },
-  { id: '11111111-1111-4000-8000-000000000007', username: 'GoldenCard73', avatar_url: '/avatar/avatar.jpeg', xp: 950, points: 690 },
-  { id: '11111111-1111-4000-8000-000000000008', username: 'SneakyDonkey33', avatar_url: '/avatar/avatar.jpeg', xp: 850, points: 650 },
-  { id: '11111111-1111-4000-8000-000000000009', username: 'AceBlaster55', avatar_url: '/avatar/avatar.jpeg', xp: 750, points: 610 },
-  { id: '11111111-1111-4000-8000-000000000010', username: 'TurboDonkey11', avatar_url: '/avatar/avatar.jpeg', xp: 650, points: 580 },
+  { id: '11111111-1111-4000-8000-000000000001', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.webp', xp: 5200, points: 1240 },
+  { id: '11111111-1111-4000-8000-000000000002', username: 'LuckyAce98', avatar_url: '/avatar/avatar.webp', xp: 3600, points: 1080 },
+  { id: '11111111-1111-4000-8000-000000000003', username: 'CardMaster21', avatar_url: '/avatar/avatar.webp', xp: 2200, points: 940 },
+  { id: '11111111-1111-4000-8000-000000000004', username: 'CleverKazhudha19', avatar_url: '/avatar/avatar.webp', xp: 1800, points: 810 },
+  { id: '11111111-1111-4000-8000-000000000005', username: 'JollyJack56', avatar_url: '/avatar/avatar.webp', xp: 1400, points: 770 },
+  { id: '11111111-1111-4000-8000-000000000006', username: 'MightyDealer88', avatar_url: '/avatar/avatar.webp', xp: 1200, points: 730 },
+  { id: '11111111-1111-4000-8000-000000000007', username: 'GoldenCard73', avatar_url: '/avatar/avatar.webp', xp: 950, points: 690 },
+  { id: '11111111-1111-4000-8000-000000000008', username: 'SneakyDonkey33', avatar_url: '/avatar/avatar.webp', xp: 850, points: 650 },
+  { id: '11111111-1111-4000-8000-000000000009', username: 'AceBlaster55', avatar_url: '/avatar/avatar.webp', xp: 750, points: 610 },
+  { id: '11111111-1111-4000-8000-000000000010', username: 'TurboDonkey11', avatar_url: '/avatar/avatar.webp', xp: 650, points: 580 },
 ];
 
 @Injectable({
@@ -238,7 +238,7 @@ export class LeaderboardService {
       const resolvedAvatar =
         (isCurrent && this.authService.avatarUrl())
           ? this.authService.avatarUrl()
-          : (p.avatar_url === 'guest_avatar' ? '/avatar/avatar.jpeg' : (p.avatar_url || '/avatar/avatar.jpeg'));
+          : (p.avatar_url === 'guest_avatar' ? '/avatar/avatar.webp' : (p.avatar_url || '/avatar/avatar.webp'));
 
       realPlayersMap.set(p.id, {
         id: p.id,
@@ -260,7 +260,7 @@ export class LeaderboardService {
           id: userId,
           username: isCurrent ? (this.authService.displayName() || 'Player123') : `Player_${userId.substring(0, 5)}`,
           points: score,
-          avatarUrl: (isCurrent && this.authService.avatarUrl()) ? this.authService.avatarUrl() : '/avatar/avatar.jpeg',
+          avatarUrl: (isCurrent && this.authService.avatarUrl()) ? this.authService.avatarUrl() : '/avatar/avatar.webp',
           xp: score,
           isCurrentUser: isCurrent,
           userBadge: isCurrent ? 'You' : undefined,
@@ -275,7 +275,7 @@ export class LeaderboardService {
         id: currentUserId,
         username: this.authService.displayName() || 'Player123',
         points: periodScoresByUserId[currentUserId] || 0,
-        avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.jpeg',
+        avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.webp',
         xp: 0,
         isCurrentUser: true,
         userBadge: 'You',
@@ -324,7 +324,7 @@ export class LeaderboardService {
         id: currentUserId || 'guest-current-user',
         username: this.authService.displayName() || (currentUserId ? 'Player123' : 'Guest Player'),
         points: 0,
-        avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.jpeg',
+        avatarUrl: this.authService.avatarUrl() || '/avatar/avatar.webp',
         xp: userXp,
         crownUrl: `/assets/${userProgress.currentRank.id}_crown.webp`,
         accessoryType: 'sunglasses',

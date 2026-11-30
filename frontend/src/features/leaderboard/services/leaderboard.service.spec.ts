@@ -88,9 +88,9 @@ describe('LeaderboardService', () => {
             return {
               limit: async () => ({
                 data: [
-                  { id: 'u1', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.jpeg', xp: 1240 },
-                  { id: 'u2', username: 'LuckyAce98', avatar_url: '/avatar/avatar.jpeg', xp: 1080 },
-                  { id: 'u3', username: 'CardMaster21', avatar_url: '/avatar/avatar.jpeg', xp: 940 },
+                  { id: 'u1', username: 'RoyalDonkey47', avatar_url: '/avatar/avatar.webp', xp: 1240 },
+                  { id: 'u2', username: 'LuckyAce98', avatar_url: '/avatar/avatar.webp', xp: 1080 },
+                  { id: 'u3', username: 'CardMaster21', avatar_url: '/avatar/avatar.webp', xp: 940 },
                 ],
                 error: null,
               }),
@@ -148,7 +148,7 @@ describe('LeaderboardService', () => {
       {
         id: 'db-user-1',
         username: 'MysticFalcon4821',
-        avatar_url: '/avatar/avatar.jpeg',
+        avatar_url: '/avatar/avatar.webp',
         xp: 1500,
       },
     ];

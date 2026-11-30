@@ -26,7 +26,7 @@ export function createGameRoutes(
         displayName:
           req.body?.displayName || 'Player 1 (You)',
         avatarUrl:
-          req.body?.avatarUrl || '/avatar/avatar.jpeg',
+          req.body?.avatarUrl || '/avatar/avatar.webp',
       };
 
       const view = await gameController.startGame(sessionId, userMetadata);

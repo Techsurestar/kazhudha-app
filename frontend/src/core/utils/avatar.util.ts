@@ -4,11 +4,11 @@
  */
 export function resolveAvatarUrl(rawUrl?: string | null): string {
   if (!rawUrl) {
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   }
   const trimmed = rawUrl.trim();
   if (!trimmed) {
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   }
   // Database column default: 'guest_avatar'
   if (
@@ -23,16 +23,20 @@ export function resolveAvatarUrl(rawUrl?: string | null): string {
   // Cool donkey avatar
   if (
     trimmed === 'avatar' ||
+    trimmed === 'avatar.webp' ||
+    trimmed === '/avatar/avatar.webp' ||
+    trimmed === '/assets/avatar/avatar.webp' ||
+    trimmed === 'assets/avatar/avatar.webp' ||
     trimmed === 'avatar.jpeg' ||
     trimmed === '/avatar/avatar.jpeg' ||
-    trimmed === '/assets/avatar/avatar.jpeg' ||
-    trimmed === 'assets/avatar/avatar.jpeg'
+    trimmed === 'avatar.jpg' ||
+    trimmed === '/avatar/avatar.jpg'
   ) {
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   }
   // Ignore external Google profile picture URLs (do not use Google info)
   if (trimmed.includes('googleusercontent.com') || trimmed.includes('google.com')) {
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   }
   // External URLs (non-Google)
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {

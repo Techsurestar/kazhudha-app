@@ -48,7 +48,7 @@ export class RankProgressComponent implements OnInit {
   // Internal component state
   readonly internalXp = signal<number>(150);
   readonly internalDisplayName = signal<string>('Player123');
-  readonly internalAvatarUrl = signal<string>('assets/avatar/avatar.jpeg');
+  readonly internalAvatarUrl = signal<string>('assets/avatar/avatar.webp');
   readonly showXpGuideModal = signal<boolean>(false);
 
   // Resolved dynamic values

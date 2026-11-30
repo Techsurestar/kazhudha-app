@@ -100,7 +100,7 @@ export class ProfileComponent implements OnInit {
 
   /** Available avatars for selection */
   readonly availableAvatars = signal<AvatarOption[]>([
-    { id: '1', name: 'Cool Donkey', src: '/avatar/avatar.jpeg', unlocked: true },
+    { id: '1', name: 'Cool Donkey', src: '/avatar/avatar.webp', unlocked: true },
     { id: '2', name: 'Classic Donkey', src: '/avatar/guest_avatar.webp', unlocked: true },
     { id: '3', name: 'Golden Ace', src: '/assets/app-logo.png', unlocked: true },
     { id: '4', name: 'Card Master', src: '/assets/achievement.webp', unlocked: false }
@@ -121,7 +121,7 @@ export class ProfileComponent implements OnInit {
     if (this.profileAvatarUrl()) return resolveAvatarUrl(this.profileAvatarUrl());
     const authAvatar = this.authService.avatarUrl();
     if (authAvatar && authAvatar !== '/avatar/guest_avatar.webp') return authAvatar;
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   });
 
   /** Formatted Join Date (from profiles.created_date or profiles.created_at or auth signup date) */

@@ -145,7 +145,7 @@ describe('HomeProfileMetaComponent', () => {
             maybeSingle: vi.fn().mockResolvedValue({
               data: {
                 username: 'GoldenFalcon99',
-                avatar_url: 'avatar.jpeg',
+                avatar_url: 'avatar.webp',
                 xp: 750
               },
               error: null
@@ -177,9 +177,9 @@ describe('HomeProfileMetaComponent', () => {
 
     it('should wire avatar to avatar_url in profiles table and resolve via avatar folder', () => {
       const el = loggedInFixture.nativeElement as HTMLElement;
-      expect(loggedInComponent.displayAvatarSrc()).toBe('/avatar/avatar.jpeg');
+      expect(loggedInComponent.displayAvatarSrc()).toBe('/avatar/avatar.webp');
       const img = el.querySelector('.avatar-gold-ring img') as HTMLImageElement;
-      expect(img.getAttribute('src')).toBe('/avatar/avatar.jpeg');
+      expect(img.getAttribute('src')).toBe('/avatar/avatar.webp');
       expect(img.getAttribute('alt')).toBe('GoldenFalcon99 Avatar');
     });
 

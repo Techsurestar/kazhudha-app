@@ -51,7 +51,7 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(true);
     // Never uses Google full_name or Google avatarUrl
     expect(service.displayName()).toBe('Player123');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.jpeg');
+    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
   });
 
   it('should use custom profile username and avatar when setProfile is called', () => {
@@ -68,11 +68,11 @@ describe('AuthService', () => {
     service.setProfile({
       id: 'test-user-id',
       username: 'DonkeyChamp',
-      avatar_url: 'avatar.jpeg'
+      avatar_url: 'avatar.webp'
     });
 
     expect(service.displayName()).toBe('DonkeyChamp');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.jpeg');
+    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
   });
 
   it('should reset state on signOut', async () => {
@@ -106,18 +106,18 @@ describe('AuthService', () => {
     service.setProfile({
       id: 'test-user-id',
       username: 'DonkeyChamp',
-      avatar_url: 'avatar.jpeg'
+      avatar_url: 'avatar.webp'
     });
 
     expect(service.displayName()).toBe('DonkeyChamp');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.jpeg');
+    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
   });
 
   it('should clear profile cache on clearProfileCache', () => {
     service.setProfile({
       id: 'usr-1',
       username: 'TestUser',
-      avatar_url: 'avatar.jpeg'
+      avatar_url: 'avatar.webp'
     });
     expect(service.userProfile()).not.toBeNull();
 

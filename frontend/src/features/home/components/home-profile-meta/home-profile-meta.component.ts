@@ -107,7 +107,7 @@ export class HomeProfileMetaComponent implements OnInit {
       if (authProfile?.avatar_url) {
         return resolveAvatarUrl(authProfile.avatar_url);
       }
-      return '/avatar/avatar.jpeg';
+      return '/avatar/avatar.webp';
     }
     // For guest user: use input properties
     return this.avatarUrl() || this.avatarSrc() || '/avatar/guest_avatar.webp';

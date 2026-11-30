@@ -66,7 +66,7 @@ export class AuthService implements OnDestroy {
     }
 
     // Default logged-in game avatar (do NOT use Google metadata)
-    return '/avatar/avatar.jpeg';
+    return '/avatar/avatar.webp';
   });
 
   constructor() {

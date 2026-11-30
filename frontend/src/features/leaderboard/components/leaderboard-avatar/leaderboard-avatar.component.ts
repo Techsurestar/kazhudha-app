@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeaderboardAvatarComponent {
-  avatarUrl = input<string>('/avatar/avatar.jpeg');
+  avatarUrl = input<string>('/avatar/avatar.webp');
   rank = input<number | undefined>(undefined);
   size = input<number>(44);
   crownUrl = input<string | undefined>(undefined);

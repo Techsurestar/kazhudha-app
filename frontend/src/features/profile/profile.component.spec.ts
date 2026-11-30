@@ -89,7 +89,7 @@ describe('ProfileComponent', () => {
     const mockProfileData = {
       id: 'usr-123',
       username: 'LuckyDonkey',
-      avatar_url: 'avatar.jpeg',
+      avatar_url: 'avatar.webp',
       matches_played: 12,
       matches_won: 7,
       coins: 2450,
@@ -136,7 +136,7 @@ describe('ProfileComponent', () => {
     expect(el.textContent).toContain('2,450');
 
     // avatar_url mapped to assets avatar folder
-    expect(component.avatarUrl()).toBe('/avatar/avatar.jpeg');
+    expect(component.avatarUrl()).toBe('/avatar/avatar.webp');
 
     // joined date mapped from created_at
     expect(component.joinedDate()).toBe('Joined Oct 27, 2026');
@@ -214,11 +214,13 @@ describe('ProfileComponent', () => {
     expect(resolveAvatarUrl('guest_avatar')).toBe('/avatar/guest_avatar.webp');
     expect(resolveAvatarUrl('guest_avatar.webp')).toBe('/avatar/guest_avatar.webp');
     expect(resolveAvatarUrl('/avatar/guest_avatar.webp')).toBe('/avatar/guest_avatar.webp');
-    expect(resolveAvatarUrl('avatar.jpeg')).toBe('/avatar/avatar.jpeg');
-    expect(resolveAvatarUrl('/avatar/avatar.jpeg')).toBe('/avatar/avatar.jpeg');
+    expect(resolveAvatarUrl('avatar.jpeg')).toBe('/avatar/avatar.webp');
+    expect(resolveAvatarUrl('/avatar/avatar.jpeg')).toBe('/avatar/avatar.webp');
+    expect(resolveAvatarUrl('avatar.webp')).toBe('/avatar/avatar.webp');
+    expect(resolveAvatarUrl('/avatar/avatar.webp')).toBe('/avatar/avatar.webp');
     expect(resolveAvatarUrl('https://example.com/pic.png')).toBe('https://example.com/pic.png');
-    expect(resolveAvatarUrl(null)).toBe('/avatar/avatar.jpeg');
-    expect(resolveAvatarUrl('')).toBe('/avatar/avatar.jpeg');
+    expect(resolveAvatarUrl(null)).toBe('/avatar/avatar.webp');
+    expect(resolveAvatarUrl('')).toBe('/avatar/avatar.webp');
   });
 
   it('should persist updated username to Supabase profiles on saveName', async () => {

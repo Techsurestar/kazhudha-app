@@ -128,7 +128,7 @@ describe('LeaderboardBackendService', () => {
     const mockProfiles = Array.from({ length: 15 }, (_, i) => ({
       id: `user-${i + 1}`,
       username: `Player_${i + 1}`,
-      avatar_url: '/avatar/avatar.jpeg',
+      avatar_url: '/avatar/avatar.webp',
       xp: (15 - i) * 100,
     }));
     const mockParticipants = Array.from({ length: 15 }, (_, i) => ({

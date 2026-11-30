@@ -142,7 +142,7 @@ export class LeaderboardBackendService {
       const resolvedAvatar =
         (isCurrent && requestAvatarUrl)
           ? requestAvatarUrl
-          : (p.avatar_url === 'guest_avatar' ? '/avatar/avatar.jpeg' : (p.avatar_url || '/avatar/avatar.jpeg'));
+          : (p.avatar_url === 'guest_avatar' ? '/avatar/avatar.webp' : (p.avatar_url || '/avatar/avatar.webp'));
 
       realPlayersMap.set(p.id, {
         id: p.id,
@@ -164,7 +164,7 @@ export class LeaderboardBackendService {
           id: userId,
           username: isCurrent ? (requestDisplayName || 'Player123') : `Player_${userId.substring(0, 5)}`,
           points: score,
-          avatarUrl: (isCurrent && requestAvatarUrl) ? requestAvatarUrl : '/avatar/avatar.jpeg',
+          avatarUrl: (isCurrent && requestAvatarUrl) ? requestAvatarUrl : '/avatar/avatar.webp',
           xp: score,
           isCurrentUser: isCurrent,
           userBadge: isCurrent ? 'You' : undefined,
@@ -181,7 +181,7 @@ export class LeaderboardBackendService {
         id: requestUserId,
         username: requestDisplayName || 'Player123',
         points: periodScoresByUserId[requestUserId] || 0,
-        avatarUrl: requestAvatarUrl || '/avatar/avatar.jpeg',
+        avatarUrl: requestAvatarUrl || '/avatar/avatar.webp',
         isCurrentUser: true,
         userBadge: 'You',
         isRealUser: true,
@@ -222,7 +222,7 @@ export class LeaderboardBackendService {
         id: requestUserId || 'guest-current-user',
         username: requestDisplayName || (requestUserId ? 'Player' : 'Guest Player'),
         points: 0,
-        avatarUrl: requestAvatarUrl || '/avatar/avatar.jpeg',
+        avatarUrl: requestAvatarUrl || '/avatar/avatar.webp',
         accessoryType: 'sunglasses',
         isCurrentUser: true,
         userBadge: 'You',
