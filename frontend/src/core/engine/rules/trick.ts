@@ -27,10 +27,16 @@ export function resolveCompletedTrick(
     }
   }
 
+  const resolvedPlayers = players ?? state.getPlayers();
   const highestPlayedPlayer = state.getPlayer(highestPlayed.playerId);
   if (highestPlayedPlayer && highestPlayedPlayer.hasGottenAway()) {
-    state.setCurrentTurnPlayerId(highestPlayed.playerId);
-    advanceTurn(state, players ?? state.getPlayers());
+    const hasRemainingActivePlayer = resolvedPlayers.some(
+      (p) => !p.hasGottenAway()
+    );
+    if (hasRemainingActivePlayer) {
+      state.setCurrentTurnPlayerId(highestPlayed.playerId);
+      advanceTurn(state, resolvedPlayers);
+    }
   } else {
     state.setCurrentTurnPlayerId(highestPlayed.playerId);
   }

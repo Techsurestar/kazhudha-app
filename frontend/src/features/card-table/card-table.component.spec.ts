@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { of } from 'rxjs';
 import { CardTableComponent } from './card-table.component';
 import { GameStateService } from '../../core/services/game-state.service';
 
@@ -545,6 +546,125 @@ describe('CardTableComponent', () => {
     expect(component.pendingEscapes).not.toContain('bot1');
     // Bot 1's card count increased by the pile size (2 cards)
     expect(component.visualCardCounts()['bot1']).toBe(2);
+
+    vi.useRealTimers();
+  });
+
+  it('should allow human with 3 non-spade cards to Vettu when only one bot remains with Ace of Spades', async () => {
+    vi.useFakeTimers();
+
+    const flightSpy = vi.fn().mockResolvedValue(undefined);
+    (component as any).flightLayer = () => ({ triggerFlight: flightSpy });
+
+    // Setup: bot2 & bot3 already escaped; only bot1 (1 card: A♠) and human (3 non-spade cards) remain
+    component.centerCards.set([]);
+    component.escapedOrder.set(['bot2', 'bot3']);
+    component.pendingEscapes = [];
+    component.visualCardCounts.set({ human: 3, bot1: 1, bot2: 0, bot3: 0 });
+    component.humanCards.set([
+      { rank: 'KING', suit: 'HEARTS' },
+      { rank: 'SEVEN', suit: 'DIAMONDS' },
+      { rank: 'FOUR', suit: 'CLUBS' }
+    ]);
+
+    const stateAfterBotLead: any = {
+      sessionId: 'test',
+      activeRoundSuit: 'SPADES',
+      currentTurnPlayerId: 'human',
+      humanHand: [
+        { rank: 'KING', suit: 'HEARTS' },
+        { rank: 'SEVEN', suit: 'DIAMONDS' },
+        { rank: 'FOUR', suit: 'CLUBS' }
+      ],
+      otherPlayers: [
+        { id: 'bot1', name: 'Jenny', handSize: 0, isBot: true, hasGottenAway: true },
+        { id: 'bot2', name: 'Leo', handSize: 0, isBot: true, hasGottenAway: true },
+        { id: 'bot3', name: 'Sofia', handSize: 0, isBot: true, hasGottenAway: true }
+      ],
+      tablePile: [{ playerId: 'bot1', card: { rank: 'ACE', suit: 'SPADES' } }],
+      kazhudhaPlayerId: null,
+      gameOver: false,
+      hands: [],
+      tournamentOver: false,
+      events: []
+    };
+
+    // Stage 1: Bot 1 leads Ace of Spades
+    gameStateService.gameState.set(stateAfterBotLead);
+    (component as any).eventQueue = [
+      { eventType: 'PLAY', playerId: 'bot1', card: { rank: 'ACE', suit: 'SPADES' } },
+      { eventType: 'ESCAPE', playerId: 'bot1', card: null, description: 'Jenny escaped!' }
+    ];
+
+    const stage1Promise = (component as any).runNextEvent(stateAfterBotLead);
+    await vi.advanceTimersByTimeAsync(1800);
+    await stage1Promise;
+
+    expect(component.centerCards()).toEqual([
+      { playerId: 'bot1', rank: 'ACE', suit: 'SPADES', position: 'left' }
+    ]);
+    expect(component.currentTurnPlayerId()).toBe('human');
+    expect(component.getRankChip('bot1')).toBeNull();
+    expect(component.pendingEscapes).toContain('bot1');
+    expect(component.escapedOrder()).not.toContain('bot1');
+    expect(component.showGameResultModal()).toBe(false);
+
+    // Stage 2: Human cuts with King of Hearts -> Vettu on Bot 1, then Bot 1 leads next trick
+    const stateAfterVettu: any = {
+      sessionId: 'test',
+      activeRoundSuit: 'HEARTS',
+      currentTurnPlayerId: 'human',
+      humanHand: [
+        { rank: 'SEVEN', suit: 'DIAMONDS' },
+        { rank: 'FOUR', suit: 'CLUBS' }
+      ],
+      otherPlayers: [
+        { id: 'bot1', name: 'Jenny', handSize: 1, isBot: true, hasGottenAway: false },
+        { id: 'bot2', name: 'Leo', handSize: 0, isBot: true, hasGottenAway: true },
+        { id: 'bot3', name: 'Sofia', handSize: 0, isBot: true, hasGottenAway: true }
+      ],
+      tablePile: [{ playerId: 'bot1', card: { rank: 'KING', suit: 'HEARTS' } }],
+      kazhudhaPlayerId: null,
+      gameOver: false,
+      hands: [],
+      tournamentOver: false,
+      events: [
+        { eventType: 'VETTU', playerId: 'human', card: { rank: 'KING', suit: 'HEARTS' }, description: 'Vettu!' },
+        { eventType: 'PLAY', playerId: 'bot1', card: { rank: 'KING', suit: 'HEARTS' }, description: 'Jenny played K♥' }
+      ]
+    };
+
+    const playCardSpy = vi.spyOn(gameStateService, 'playCard').mockImplementation(() => {
+      gameStateService.gameState.set(stateAfterVettu);
+      return of(stateAfterVettu);
+    });
+
+    const stage2Promise = component.onCardPlayed({ rank: 'KING', suit: 'HEARTS' });
+    // Human flight (800ms) -> playCard fires -> VETTU banner starts
+    await vi.advanceTimersByTimeAsync(900);
+    expect(playCardSpy).toHaveBeenCalledWith(
+      'human',
+      { rank: 'KING', suit: 'HEARTS' },
+      component.sessionId
+    );
+    expect(component.isVettuFlashing()).toBe(true);
+    expect(component.vettuAlertMessage()).toContain('💥 Vettu! You strikes! Jenny will lead the next turn!');
+
+    // Advance past Vettu banner (1600ms) + Bot 1's next lead replay
+    await vi.advanceTimersByTimeAsync(3500);
+    await stage2Promise;
+
+    expect(component.isVettuFlashing()).toBe(false);
+    expect(component.showGameResultModal()).toBe(false);
+    expect(component.humanCards()).toHaveLength(2);
+    expect(component.escapedOrder()).toEqual(['bot2', 'bot3']);
+    expect(component.pendingEscapes).toEqual([]);
+    expect(component.getRankChip('bot1')).toBeNull();
+    expect(component.visualCardCounts()['bot1']).toBe(1);
+    expect(component.centerCards()).toEqual([
+      { playerId: 'bot1', rank: 'KING', suit: 'HEARTS', position: 'left' }
+    ]);
+    expect(component.currentTurnPlayerId()).toBe('human');
 
     vi.useRealTimers();
   });

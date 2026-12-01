@@ -232,4 +232,45 @@ describe('GameRuleEngine', () => {
     expect(state.getTablePile().length).toBe(0);
     expect(state.getActiveRoundSuit()).toBeNull();
   });
+
+  it('should not mark game over when last bot sheds its final card onto table pile while human still has non-matching cards', () => {
+    const human = new Player('human', 'Human', false);
+    const bot1 = new Player('bot1', 'Bot 1', true);
+    const bot2 = new Player('bot2', 'Bot 2', true);
+    const bot3 = new Player('bot3', 'Bot 3', true);
+
+    bot2.setHasGottenAway(true);
+    bot3.setHasGottenAway(true);
+    bot1.addCard({ suit: 'SPADES', rank: 'ACE' });
+    human.addCards([
+      { suit: 'HEARTS', rank: 'KING' },
+      { suit: 'DIAMONDS', rank: 'SEVEN' },
+      { suit: 'CLUBS', rank: 'FOUR' },
+    ]);
+
+    const players = [human, bot1, bot2, bot3];
+    const state = new GameState(players);
+    state.setCurrentTurnPlayerId('bot1');
+    const engine = new GameRuleEngine();
+
+    // 1. Bot 1 leads its final card (Ace of Spades)
+    engine.validateAndPlayCard(state, 'bot1', { suit: 'SPADES', rank: 'ACE' });
+    engine.advanceTurn(state, players);
+
+    // Game MUST NOT end mid-trick; human still gets to respond (and Vettu)
+    expect(engine.isGameOver(state)).toBe(false);
+    expect(state.getCurrentTurnPlayerId()).toBe('human');
+    expect(state.getTablePile().length).toBe(1);
+
+    // 2. Human cuts with King of Hearts -> Vettu!
+    const result = engine.validateAndPlayCard(state, 'human', { suit: 'HEARTS', rank: 'KING' });
+    expect(result.isVettu).toBe(true);
+
+    // Bot 1 inherits the 2-card pile and is back in play; human has 2 cards left
+    expect(bot1.hasGottenAway()).toBe(false);
+    expect(bot1.getHand().length).toBe(2);
+    expect(human.getHand().length).toBe(2);
+    expect(state.getCurrentTurnPlayerId()).toBe('bot1');
+    expect(engine.isGameOver(state)).toBe(false);
+  });
 });

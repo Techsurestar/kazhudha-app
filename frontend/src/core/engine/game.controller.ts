@@ -231,7 +231,11 @@ export class GameController {
       .filter((p) => !p.hasGottenAway() && !playedPlayerIds.has(p.getId()));
 
     if (unplayedActivePlayers.length === 0) {
-      this.resolveCompletedTrick(state, discardedHistory);
+      this.gameRuleEngine.resolveCompletedTrick(
+        state,
+        discardedHistory,
+        state.getPlayers()
+      );
     } else {
       this.gameRuleEngine.advanceTurn(state, state.getPlayers());
     }
@@ -265,42 +269,6 @@ export class GameController {
         events
       );
     }
-  }
-
-  private resolveCompletedTrick(
-    state: GameState,
-    discardedHistory: Card[]
-  ): void {
-    const activeSuit = state.getActiveRoundSuit();
-    if (!activeSuit) {
-      throw new Error('No active suit in completed trick');
-    }
-
-    const matching = state
-      .getTablePile()
-      .filter((pc) => pc.card.suit === activeSuit);
-    if (matching.length === 0) {
-      throw new Error('No card of active suit in completed trick');
-    }
-
-    const highestPlayed = matching.reduce((max, pc) =>
-      RANK_VALUES[pc.card.rank] > RANK_VALUES[max.card.rank] ? pc : max
-    );
-
-    const highestPlayedPlayer = state.getPlayer(highestPlayed.playerId);
-    if (highestPlayedPlayer && highestPlayedPlayer.hasGottenAway()) {
-      state.setCurrentTurnPlayerId(highestPlayed.playerId);
-      this.gameRuleEngine.advanceTurn(state, state.getPlayers());
-    } else {
-      state.setCurrentTurnPlayerId(highestPlayed.playerId);
-    }
-
-    for (const pc of state.getTablePile()) {
-      discardedHistory.push(pc.card);
-    }
-
-    state.clearTablePile();
-    state.setActiveRoundSuit(null);
   }
 
   private mapToView(

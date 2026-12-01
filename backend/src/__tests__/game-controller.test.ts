@@ -223,4 +223,72 @@ describe('GameController', () => {
       totalXp: 93,
     });
   });
+
+  it('should not end game when last active bot leads Ace of Spades and human holds 3 non-spade cards, allowing human to Vettu', async () => {
+    const sessionManager = new GameSessionManager();
+    const mockPersistence: any = {
+      initMatch: async () => null,
+      recordHandResult: async () => null,
+      completeMatch: async () => {},
+      abandonMatch: async () => {},
+    };
+    const controller = new GameController(
+      undefined,
+      undefined,
+      undefined,
+      sessionManager,
+      mockPersistence
+    );
+
+    const human = new Player('human', 'Human', false);
+    const bot1 = new Player('bot1', 'Bot 1', true);
+    const bot2 = new Player('bot2', 'Bot 2', true);
+    const bot3 = new Player('bot3', 'Bot 3', true);
+
+    bot2.setHasGottenAway(true);
+    bot3.setHasGottenAway(true);
+    bot1.addCard({ suit: 'SPADES', rank: 'ACE' });
+    human.addCards([
+      { suit: 'HEARTS', rank: 'KING' },
+      { suit: 'DIAMONDS', rank: 'SEVEN' },
+      { suit: 'CLUBS', rank: 'FOUR' },
+    ]);
+
+    const players = [human, bot1, bot2, bot3];
+    const state = new GameState(players);
+    state.getEscapedPlayerIds().push('bot2', 'bot3');
+    state.setCurrentTurnPlayerId('bot1');
+
+    const session = sessionManager.createSession('last-bot-ace-spade-vettu', state, players);
+
+    // 1. Bot 1 plays its single Ace of Spades
+    const events: any[] = [];
+    (controller as any).runBotTurnsIfApplicable(session, events);
+    const viewAfterBotLead = (controller as any).mapToView(session, events);
+
+    expect(viewAfterBotLead.gameOver).toBe(false);
+    expect(viewAfterBotLead.currentTurnPlayerId).toBe('human');
+    expect(viewAfterBotLead.activeRoundSuit).toBe('SPADES');
+    expect(viewAfterBotLead.tablePile).toEqual([
+      { playerId: 'bot1', card: { suit: 'SPADES', rank: 'ACE' } },
+    ]);
+    expect(viewAfterBotLead.humanHand).toHaveLength(3);
+
+    // 2. Human plays a non-spade card (King of Hearts) -> Vettu on Bot 1
+    const viewAfterHumanCut = await controller.playCard('last-bot-ace-spade-vettu', {
+      playerId: 'human',
+      card: { suit: 'HEARTS', rank: 'KING' },
+    });
+
+    expect(viewAfterHumanCut.gameOver).toBe(false);
+    expect(viewAfterHumanCut.events.some((e) => e.eventType === 'VETTU' && e.playerId === 'human')).toBe(true);
+    expect(bot1.hasGottenAway()).toBe(false);
+    expect(viewAfterHumanCut.humanHand).toHaveLength(2);
+    // Bot 1 received the 2-card pile (A♠, K♥) and immediately led 1 card in the next trick
+    expect(viewAfterHumanCut.currentTurnPlayerId).toBe('human');
+    expect(viewAfterHumanCut.tablePile).toHaveLength(1);
+    const bot1Dto = viewAfterHumanCut.otherPlayers.find((p) => p.id === 'bot1');
+    expect(bot1Dto?.hasGottenAway).toBe(false);
+    expect(bot1Dto?.handSize).toBe(1);
+  });
 });
