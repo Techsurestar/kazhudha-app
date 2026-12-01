@@ -15,6 +15,15 @@ export interface PlayRequest {
   card: Card;
 }
 
+export interface MatchRewardsSummaryDTO {
+  handCoins: number;
+  matchBonusCoins: number;
+  totalCoins: number;
+  handXp: number;
+  matchBonusXp: number;
+  totalXp: number;
+}
+
 export interface GameViewDTO {
   tablePile: PlayedCard[];
   activeRoundSuit: Suit | null;
@@ -26,4 +35,5 @@ export interface GameViewDTO {
   events: GameEvent[];
   hands: HandResult[];
   tournamentOver: boolean;
+  rewards?: MatchRewardsSummaryDTO;
 }

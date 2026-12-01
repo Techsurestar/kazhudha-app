@@ -147,4 +147,80 @@ describe('GameController', () => {
     expect(firstBotAfterHuman).toBeDefined();
     expect(firstBotAfterHuman?.description).toContain('Bot 1 played');
   });
+
+  it('should include backend-computed coin rewards in GameViewDTO mid-match and on tournament completion', async () => {
+    const sessionManager = new GameSessionManager();
+    const mockPersistence: any = {
+      initMatch: async () => null,
+      recordHandResult: async () => null,
+      completeMatch: async () => {},
+      abandonMatch: async () => {},
+    };
+    const controller = new GameController(
+      undefined,
+      undefined,
+      undefined,
+      sessionManager,
+      mockPersistence
+    );
+
+    const human = new Player('human', 'Human', false);
+    const bot1 = new Player('bot1', 'Bot 1', true);
+    const bot2 = new Player('bot2', 'Bot 2', true);
+    const bot3 = new Player('bot3', 'Bot 3', true);
+
+    const players = [human, bot1, bot2, bot3];
+    const state = new GameState(players);
+    const session = sessionManager.createSession('rewards-dto-test', state, players);
+
+    // Mid-match: 2 hands completed, not yet >= 100
+    session.hands.push(
+      {
+        handNumber: 1,
+        winnerId: 'human',
+        kazhudhaPlayerId: 'bot3',
+        scores: { human: 20, bot1: 15, bot2: 10, bot3: 0 },
+      },
+      {
+        handNumber: 2,
+        winnerId: 'bot1',
+        kazhudhaPlayerId: 'bot3',
+        scores: { human: 10, bot1: 20, bot2: 15, bot3: 0 },
+      }
+    );
+
+    const midView = (controller as any).mapToView(session, []);
+    expect(midView.tournamentOver).toBe(false);
+    // 20 (8) + 10 (3) = 11 handCoins/handXp, 0 matchBonus
+    expect(midView.rewards).toEqual({
+      handCoins: 11,
+      matchBonusCoins: 0,
+      totalCoins: 11,
+      handXp: 11,
+      matchBonusXp: 0,
+      totalXp: 11,
+    });
+
+    // Tournament completion: add hands so human finishes Rank 1 (total 110 >= 100)
+    for (let h = 3; h <= 6; h++) {
+      session.hands.push({
+        handNumber: h,
+        winnerId: 'human',
+        kazhudhaPlayerId: 'bot3',
+        scores: { human: 20, bot1: 15, bot2: 10, bot3: 0 },
+      });
+    }
+
+    const finalView = (controller as any).mapToView(session, []);
+    expect(finalView.tournamentOver).toBe(true);
+    // 11 + (4 * 8) = 43 handCoins/handXp, + 50 Rank 1 matchBonus = 93
+    expect(finalView.rewards).toEqual({
+      handCoins: 43,
+      matchBonusCoins: 50,
+      totalCoins: 93,
+      handXp: 43,
+      matchBonusXp: 50,
+      totalXp: 93,
+    });
+  });
 });

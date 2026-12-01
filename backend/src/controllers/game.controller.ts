@@ -25,6 +25,10 @@ import {
   type UserSessionMetadata,
 } from '../services/session-manager.js';
 import { MatchPersistenceService } from '../services/match-persistence.service.js';
+import {
+  calculatePlayerMatchRewards,
+  rankPlayersByTotalScore,
+} from '../services/coin-reward.service.js';
 
 function cardToString(card: Card): string {
   return `${card.rank} of ${card.suit}`;
@@ -369,6 +373,17 @@ export class GameController {
       kazhudhaPlayerId = loser ? loser.getId() : null;
     }
 
+    const hands = [...session.getHands()];
+    const tournamentOver = session.isTournamentOver();
+    let humanRank: number | undefined;
+    if (tournamentOver) {
+      const standings = rankPlayersByTotalScore(session.getPlayers(), hands);
+      humanRank = standings.find(
+        (s) => s.player.getId() === human.getId()
+      )?.rank;
+    }
+    const rewards = calculatePlayerMatchRewards(hands, human.getId(), humanRank);
+
     return {
       tablePile: [...state.getTablePile()],
       activeRoundSuit: state.getActiveRoundSuit(),
@@ -378,8 +393,9 @@ export class GameController {
       gameOver,
       kazhudhaPlayerId,
       events,
-      hands: [...session.getHands()],
-      tournamentOver: session.isTournamentOver(),
+      hands,
+      tournamentOver,
+      rewards,
     };
   }
 }

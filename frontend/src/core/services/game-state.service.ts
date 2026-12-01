@@ -13,6 +13,7 @@ import type {
   PlayerHandSizeDTO,
   HandResult,
   GameViewDTO,
+  MatchRewardsSummaryDTO,
   PlayRequest,
 } from '../engine/index.js';
 
@@ -24,6 +25,7 @@ export type {
   PlayerHandSizeDTO,
   HandResult,
   GameViewDTO,
+  MatchRewardsSummaryDTO,
   PlayRequest,
 };
 

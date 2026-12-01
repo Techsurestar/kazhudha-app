@@ -210,107 +210,43 @@ describe('GameResultComponent', () => {
     });
   });
 
-  describe('reward calculations', () => {
-    describe('hand reward structure', () => {
-      it('should calculate 1st position rewards: 20 game points, 12 XP, 8 Coins for score 20', () => {
-        const reward = component.getHandRewards(20);
-        expect(reward).toEqual({ gamePoints: 20, xp: 12, coins: 8 });
-      });
+  describe('reward display (backend-driven)', () => {
+    it('should compute totalGamePoints from human hand scores', () => {
+      fixture.componentRef.setInput('hands', mockHands);
+      fixture.detectChanges();
 
-      it('should calculate 2nd position rewards: 15 game points, 8 XP, 5 Coins for score 15', () => {
-        const reward = component.getHandRewards(15);
-        expect(reward).toEqual({ gamePoints: 15, xp: 8, coins: 5 });
-      });
-
-      it('should calculate 3rd position rewards: 10 game points, 5 XP, 3 Coins for score 10', () => {
-        const reward = component.getHandRewards(10);
-        expect(reward).toEqual({ gamePoints: 10, xp: 5, coins: 3 });
-      });
-
-      it('should calculate 4th position rewards: 0 game points, 2 XP, 1 Coin for score 0', () => {
-        const reward = component.getHandRewards(0);
-        expect(reward).toEqual({ gamePoints: 0, xp: 2, coins: 1 });
-      });
+      expect(component.totalGamePoints()).toBe(30);
     });
 
-    describe('human latest hand rewards', () => {
-      it('should calculate human rewards based on latest hand score', () => {
-        fixture.componentRef.setInput('hands', mockHands);
-        fixture.detectChanges();
+    it('should return 0 totalGamePoints when no hands have been played', () => {
+      fixture.componentRef.setInput('hands', []);
+      fixture.detectChanges();
 
-        // Latest hand is hand 2, where human scored 10 points
-        expect(component.humanLatestHandScore()).toBe(10);
-        expect(component.humanLatestHandRewards()).toEqual({
-          gamePoints: 10,
-          xp: 5,
-          coins: 3
-        });
-      });
-
-      it('should default to 0 points (2 XP, 1 Coin) if no hands have been played', () => {
-        fixture.componentRef.setInput('hands', []);
-        fixture.detectChanges();
-
-        expect(component.humanLatestHandScore()).toBe(0);
-        expect(component.humanLatestHandRewards()).toEqual({
-          gamePoints: 0,
-          xp: 2,
-          coins: 1
-        });
-      });
+      expect(component.totalGamePoints()).toBe(0);
     });
 
-    describe('accumulated rewards across hands', () => {
-      it('should keep adding game points, XP, and coins each hand', () => {
-        // Hand 1 only: human scored 20 -> 20 pts, 12 XP, 8 Coins
-        fixture.componentRef.setInput('hands', [mockHands[0]]);
-        fixture.detectChanges();
+    it('should default xpEarned and coinsEarned to 0 when rewards input is omitted', () => {
+      fixture.componentRef.setInput('hands', mockHands);
+      fixture.detectChanges();
 
-        expect(component.accumulatedRewards()).toEqual({
-          gamePoints: 20,
-          xp: 12,
-          coins: 8
-        });
+      expect(component.xpEarned()).toBe(0);
+      expect(component.coinsEarned()).toBe(0);
+    });
 
-        // Add Hand 2: human scored 10 -> 10 pts, 5 XP, 3 Coins
-        // Total = 30 pts, 17 XP, 11 Coins
-        fixture.componentRef.setInput('hands', mockHands);
-        fixture.detectChanges();
-
-        expect(component.accumulatedRewards()).toEqual({
-          gamePoints: 30,
-          xp: 17,
-          coins: 11
-        });
-
-        // Add Hand 3: human scored 15 -> 15 pts, 8 XP, 5 Coins
-        // Total = 45 pts, 25 XP, 16 Coins
-        const hand3: HandResult = {
-          handNumber: 3,
-          winnerId: 'bot2',
-          kazhudhaPlayerId: 'bot3',
-          scores: { human: 15, bot1: 10, bot2: 20, bot3: 0 }
-        };
-        fixture.componentRef.setInput('hands', [...mockHands, hand3]);
-        fixture.detectChanges();
-
-        expect(component.accumulatedRewards()).toEqual({
-          gamePoints: 45,
-          xp: 25,
-          coins: 16
-        });
+    it('should display totalXp and totalCoins provided by backend rewards input without local calculation', () => {
+      fixture.componentRef.setInput('hands', mockHands);
+      fixture.componentRef.setInput('rewards', {
+        handCoins: 11,
+        matchBonusCoins: 50,
+        totalCoins: 61,
+        handXp: 11,
+        matchBonusXp: 50,
+        totalXp: 61
       });
+      fixture.detectChanges();
 
-      it('should return 0 game points, 0 XP, and 0 coins when no hands have been played', () => {
-        fixture.componentRef.setInput('hands', []);
-        fixture.detectChanges();
-
-        expect(component.accumulatedRewards()).toEqual({
-          gamePoints: 0,
-          xp: 0,
-          coins: 0
-        });
-      });
+      expect(component.xpEarned()).toBe(61);
+      expect(component.coinsEarned()).toBe(61);
     });
   });
 
@@ -385,8 +321,16 @@ describe('GameResultComponent', () => {
       expect(el.textContent).toContain('35');
     });
 
-    it('should render REWARDS ACCUMULATED card with accumulated game points, XP, and coins', () => {
+    it('should render REWARDS ACCUMULATED card with game points and backend-provided XP and coins', () => {
       fixture.componentRef.setInput('hands', mockHands);
+      fixture.componentRef.setInput('rewards', {
+        handCoins: 11,
+        matchBonusCoins: 0,
+        totalCoins: 11,
+        handXp: 11,
+        matchBonusXp: 0,
+        totalXp: 11
+      });
       fixture.detectChanges();
 
       const el: HTMLElement = fixture.nativeElement;
@@ -394,9 +338,8 @@ describe('GameResultComponent', () => {
       expect(el.textContent?.toUpperCase()).not.toContain('YOUR REWARDS THIS HAND');
       expect(el.textContent?.toUpperCase()).toContain('GAME POINTS');
       expect(el.textContent?.toUpperCase()).toContain('COINS');
-      // Total accumulated across hand 1 (20 pts, 12 XP, 8 Coins) & hand 2 (10 pts, 5 XP, 3 Coins) = 30 pts, +17 XP, +11 Coins
+      // 30 game points from hands, and +11 XP & +11 Coins from backend
       expect(el.textContent).toContain('30');
-      expect(el.textContent).toContain('+17');
       expect(el.textContent).toContain('+11');
     });
 

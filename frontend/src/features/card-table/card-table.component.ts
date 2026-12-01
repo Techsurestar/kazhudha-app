@@ -1,6 +1,6 @@
 import { Component, signal, computed, viewChild, input, AfterViewInit, inject, DestroyRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { GameStateService, Card, PlayedCard, GameViewDTO, GameEvent } from '../../core/services/game-state.service';
+import { GameStateService, Card, PlayedCard, GameViewDTO, GameEvent, MatchRewardsSummaryDTO } from '../../core/services/game-state.service';
 import { AdBannerComponent } from '../shared/ad-banner/ad-banner.component';
 import { OpponentSeatComponent, RankChip } from './components/opponent-seat/opponent-seat.component';
 import { HumanHandComponent, HandCard } from './components/human-hand/human-hand.component';
@@ -138,6 +138,9 @@ export class CardTableComponent implements AfterViewInit {
 
   /** Whether the tournament has completed */
   readonly tournamentOver = computed(() => this.gameState()?.tournamentOver || false);
+
+  /** Backend-computed rewards summary for display */
+  readonly rewards = computed<MatchRewardsSummaryDTO | null>(() => this.gameState()?.rewards ?? null);
 
   /** Kazhudha player ID for the round if applicable */
   readonly kazhudhaPlayerId = computed(() => this.gameState()?.kazhudhaPlayerId || null);

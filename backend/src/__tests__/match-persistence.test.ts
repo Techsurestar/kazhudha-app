@@ -10,6 +10,8 @@ describe('MatchPersistenceService', () => {
       match_participants: [],
       match_hands: [],
       match_hand_scores: [],
+      coin_transactions: [],
+      xp_transactions: [],
       profiles: [
         {
           id: 'test-user-123',
@@ -23,9 +25,119 @@ describe('MatchPersistenceService', () => {
     };
 
     const mockClient: any = {
+      rpc: vi.fn((fnName: string, params: Record<string, any>) => {
+        if (fnName !== 'transact_player_coins') {
+          return Promise.resolve({ data: null, error: { message: `Unknown RPC: ${fnName}` } });
+        }
+
+        if (params.p_idempotency_key) {
+          const existing = tableData.coin_transactions.find(
+            (tx) => tx.idempotency_key === params.p_idempotency_key
+          );
+          if (existing) {
+            return Promise.resolve({
+              data: [
+                {
+                  transaction_id: existing.id,
+                  new_balance: existing.balance_after,
+                  already_processed: true,
+                },
+              ],
+              error: null,
+            });
+          }
+        }
+
+        const profile = tableData.profiles.find((p) => p.id === params.p_user_id);
+        if (!profile) {
+          return Promise.resolve({
+            data: null,
+            error: { message: `Profile with ID ${params.p_user_id} not found` },
+          });
+        }
+
+        const balanceBefore = Number(profile.coins || 0);
+        const balanceAfter = balanceBefore + Number(params.p_amount);
+        if (balanceAfter < 0) {
+          return Promise.resolve({
+            data: null,
+            error: { message: 'Insufficient coins' },
+          });
+        }
+
+        profile.coins = balanceAfter;
+        const txId = `tx-${tableData.coin_transactions.length + 1}`;
+        tableData.coin_transactions.push({
+          id: txId,
+          user_id: params.p_user_id,
+          amount: params.p_amount,
+          balance_before: balanceBefore,
+          balance_after: balanceAfter,
+          category: params.p_category,
+          transaction_type: params.p_tx_type,
+          reference_id: params.p_reference_id,
+          description: params.p_description,
+          idempotency_key: params.p_idempotency_key,
+          metadata: params.p_metadata,
+        });
+
+        return Promise.resolve({
+          data: [
+            {
+              transaction_id: txId,
+              new_balance: balanceAfter,
+              already_processed: false,
+            },
+          ],
+          error: null,
+        });
+      }),
       from: vi.fn((table: string) => {
         return {
           insert: vi.fn((data: any) => {
+            if (table === 'xp_transactions') {
+              const duplicate = tableData.xp_transactions.find(
+                (tx) =>
+                  tx.user_id === data.user_id &&
+                  tx.source_type === data.source_type &&
+                  tx.reference_id === data.reference_id
+              );
+              if (duplicate) {
+                return {
+                  select: vi.fn(() => ({
+                    single: vi.fn(() =>
+                      Promise.resolve({
+                        data: null,
+                        error: { code: '23505', message: 'duplicate key' },
+                      })
+                    ),
+                  })),
+                };
+              }
+
+              const row = {
+                id: `xp-tx-${tableData.xp_transactions.length + 1}`,
+                ...data,
+              };
+              tableData.xp_transactions.push(row);
+
+              // Simulate PostgreSQL trigger `trg_sync_profile_xp` on xp_transactions INSERT
+              const profile = tableData.profiles.find(
+                (pr: any) => pr.id === data.user_id
+              );
+              if (profile) {
+                profile.xp = (profile.xp || 0) + Number(data.amount);
+              }
+
+              return {
+                select: vi.fn(() => ({
+                  single: vi.fn(() =>
+                    Promise.resolve({ data: { id: row.id }, error: null })
+                  ),
+                })),
+              };
+            }
+
             if (Array.isArray(data)) {
               tableData[table]?.push(...data);
             } else {
@@ -39,23 +151,6 @@ describe('MatchPersistenceService', () => {
                 const target = tableData[table]?.find((row) => row[col] === val);
                 if (target) {
                   Object.assign(target, updateData);
-                }
-                // Simulate Supabase DB triggers when match status transitions to COMPLETED:
-                // 1. on_match_completed_award_all_xp computes xp_earned & records xp_transactions
-                // 2. trg_sync_profile_xp increments profile.xp
-                if (table === 'matches' && updateData.status === 'COMPLETED') {
-                  const human = tableData.match_participants.find(
-                    (p: any) => p.player_type === 'HUMAN'
-                  );
-                  if (human) {
-                    human.xp_earned = 100;
-                    const profile = tableData.profiles.find(
-                      (pr: any) => pr.id === human.user_id
-                    );
-                    if (profile) {
-                      profile.xp = (profile.xp || 0) + 100;
-                    }
-                  }
                 }
                 return Promise.resolve({ data: updateData, error: null });
               }),
@@ -213,16 +308,150 @@ describe('MatchPersistenceService', () => {
     expect(humanParticipant.final_score).toBe(100);
     expect(humanParticipant.final_rank).toBe(1);
     expect(humanParticipant.is_winner).toBe(true);
-    expect(humanParticipant.xp_earned).toBe(100);
-    expect(humanParticipant.coins_earned).toBe(50);
+    // 5 hands * 8 (1st in each hand) + 50 tournament Rank 1 bonus = 90 XP & 90 coins
+    expect(humanParticipant.xp_earned).toBe(90);
+    expect(humanParticipant.coins_earned).toBe(90);
     expect(humanParticipant.hands_won).toBe(5);
 
-    // 3. Verify user profile was updated
+    // 3. Verify user profile was updated & coin/XP ledgers recorded transactions
     const profile = tableData.profiles[0];
     expect(profile.matches_played).toBe(3); // was 2, +1
     expect(profile.matches_won).toBe(2); // was 1, +1
-    expect(profile.xp).toBe(250); // was 150, +100
-    expect(profile.coins).toBe(100); // was 50, +50
+    expect(profile.xp).toBe(240); // was 150, +90
+    expect(profile.coins).toBe(140); // was 50, +90
+
+    expect(mockClient.rpc).toHaveBeenCalledWith('transact_player_coins', {
+      p_user_id: 'test-user-123',
+      p_amount: 90,
+      p_category: 'EARNED',
+      p_tx_type: 'MATCH_WIN',
+      p_description: 'Match completed (Rank #1: 40 hand + 50 match bonus)',
+      p_reference_id: session.matchId,
+      p_idempotency_key: `match_complete:${session.matchId}:test-user-123`,
+      p_metadata: {
+        matchId: session.matchId,
+        rank: 1,
+        totalHands: 5,
+        handCoins: 40,
+        matchBonusCoins: 50,
+      },
+    });
+    expect(tableData.coin_transactions).toHaveLength(1);
+    expect(tableData.coin_transactions[0]).toMatchObject({
+      user_id: 'test-user-123',
+      amount: 90,
+      balance_before: 50,
+      balance_after: 140,
+      category: 'EARNED',
+      transaction_type: 'MATCH_WIN',
+      reference_id: session.matchId,
+    });
+    expect(tableData.xp_transactions).toHaveLength(1);
+    expect(tableData.xp_transactions[0]).toMatchObject({
+      user_id: 'test-user-123',
+      amount: 90,
+      source_type: 'TOURNAMENT_WIN',
+      reference_id: session.matchId,
+    });
+  });
+
+  it('should award per-hand coins and XP only (0 match bonus) when human finishes Rank 4', async () => {
+    const { mockClient, tableData } = createMockSupabase();
+    const service = new MatchPersistenceService(mockClient);
+    const { session } = setupSession();
+
+    await service.initMatch(session, {
+      userId: 'test-user-123',
+      displayName: 'Ramesh',
+    });
+
+    for (let h = 1; h <= 5; h++) {
+      session.hands.push({
+        handNumber: h,
+        winnerId: 'bot1',
+        scores: {
+          human: 0,
+          bot1: 20,
+          bot2: 15,
+          bot3: 10,
+        },
+        kazhudhaPlayerId: 'human',
+      });
+    }
+
+    await service.completeMatch(session);
+
+    const humanParticipant = tableData.match_participants.find(
+      (p) => p.player_type === 'HUMAN'
+    );
+    expect(humanParticipant.final_rank).toBe(4);
+    // 5 hands * 1 (4th in each hand) + 0 tournament Rank 4 bonus = 5 coins & 5 XP
+    expect(humanParticipant.coins_earned).toBe(5);
+    expect(humanParticipant.xp_earned).toBe(5);
+
+    expect(mockClient.rpc).toHaveBeenCalledWith('transact_player_coins', {
+      p_user_id: 'test-user-123',
+      p_amount: 5,
+      p_category: 'EARNED',
+      p_tx_type: 'MATCH_WIN',
+      p_description: 'Match completed (Rank #4: 5 hand + 0 match bonus)',
+      p_reference_id: session.matchId,
+      p_idempotency_key: `match_complete:${session.matchId}:test-user-123`,
+      p_metadata: {
+        matchId: session.matchId,
+        rank: 4,
+        totalHands: 5,
+        handCoins: 5,
+        matchBonusCoins: 0,
+      },
+    });
+    expect(tableData.coin_transactions).toHaveLength(1);
+    expect(tableData.xp_transactions).toHaveLength(1);
+    expect(tableData.xp_transactions[0]).toMatchObject({
+      user_id: 'test-user-123',
+      amount: 5,
+      source_type: 'TOURNAMENT_WIN',
+      reference_id: session.matchId,
+    });
+
+    const profile = tableData.profiles[0];
+    expect(profile.matches_played).toBe(3); // was 2, +1
+    expect(profile.matches_won).toBe(1); // unchanged
+    expect(profile.coins).toBe(55); // was 50, +5
+    expect(profile.xp).toBe(155); // was 150, +5
+  });
+
+  it('should not double-credit coins or XP if completeMatch is called twice for the same match', async () => {
+    const { mockClient, tableData } = createMockSupabase();
+    const service = new MatchPersistenceService(mockClient);
+    const { session } = setupSession();
+
+    await service.initMatch(session, {
+      userId: 'test-user-123',
+      displayName: 'Ramesh',
+    });
+
+    for (let h = 1; h <= 5; h++) {
+      session.hands.push({
+        handNumber: h,
+        winnerId: 'human',
+        scores: {
+          human: 20,
+          bot1: 15,
+          bot2: 10,
+          bot3: 0,
+        },
+        kazhudhaPlayerId: 'bot3',
+      });
+    }
+
+    await service.completeMatch(session);
+    await service.completeMatch(session);
+
+    expect(tableData.coin_transactions).toHaveLength(1);
+    expect(tableData.xp_transactions).toHaveLength(1);
+    expect(tableData.profiles[0].coins).toBe(140);
+    expect(tableData.profiles[0].xp).toBe(240);
   });
 
   it('should mark a match as ABANDONED without altering points, XP, or rank', async () => {
