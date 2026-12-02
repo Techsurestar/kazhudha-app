@@ -328,47 +328,6 @@
     </div>
   }
 
-  <!-- Avatars Modal -->
-  @if (showAvatarsModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay animate-fadeIn">
-      <div class="modal-card w-full max-w-sm rounded-2xl p-5 flex flex-col space-y-4 relative shadow-2xl">
-        <div class="flex items-center justify-between border-b border-[#e9c349]/20 pb-2">
-          <div class="flex items-center space-x-2">
-            <span class="text-xl">🐰</span>
-            <h3 class="text-base font-serif font-black text-[#e9c349] tracking-tight">Choose Avatar</h3>
-          </div>
-          <button type="button"
-                  (click)="closeAvatars()"
-                  class="text-slate-400 hover:text-white transition-colors cursor-pointer text-lg p-1">
-            ✕
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 py-1">
-          @for (avatar of availableAvatars(); track avatar.id) {
-            <button type="button"
-                    (click)="selectAvatar(avatar)"
-                    [disabled]="!avatar.unlocked"
-                    class="p-3 rounded-xl border flex flex-col items-center gap-2 transition-all cursor-pointer relative"
-                    [ngClass]="avatar.src === avatarUrl() ? 'bg-amber-950/40 border-amber-400 shadow-[0_0_12px_rgba(245,197,24,0.3)]' : 'bg-black/40 border-white/10 hover:border-white/30'">
-              <img [src]="avatar.src" [alt]="avatar.name" class="w-16 h-16 rounded-full object-cover border border-amber-300/40" />
-              <span class="text-xs font-bold text-white">{{ avatar.name }}</span>
-              @if (!avatar.unlocked) {
-                <div class="absolute inset-0 bg-black/70 rounded-xl flex items-center justify-center">
-                  <span class="text-xs text-amber-300 font-bold">🔒 Locked</span>
-                </div>
-              }
-            </button>
-          }
-        </div>
-
-        <app-button variant="secondary" size="sm" (clicked)="closeAvatars()">
-          <span>Close</span>
-        </app-button>
-      </div>
-    </div>
-  }
-
   <!-- Statistics Modal -->
   @if (showStatsModal()) {
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay animate-fadeIn">

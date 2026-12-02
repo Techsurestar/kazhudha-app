@@ -5,6 +5,7 @@ import { HowToPlayComponent } from '../features/how-to-play/how-to-play.componen
 import { CardTableComponent } from '../features/card-table/card-table.component';
 import { GuestProfileComponent } from '../features/home/components/guest-profile/guest-profile.component';
 import { ProfileComponent } from '../features/profile/profile.component';
+import { EditAvatarComponent } from '../features/edit-avatar/edit-avatar.component';
 import { LeaderboardComponent } from '../features/leaderboard/leaderboard.component';
 import { MatchAbandonedComponent } from '../features/card-table/components/match-abandoned/match-abandoned.component';
 import { RankProgressComponent } from '../features/rank-progress/rank-progress.component';
@@ -48,6 +49,7 @@ export const routes: Routes = [
   { path: 'how-to-play', component: HowToPlayComponent },
   { path: 'leaderboard', component: LeaderboardComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authProfileGuard] },
+  { path: 'edit-avatar', component: EditAvatarComponent, canActivate: [authProfileGuard] },
   { path: 'guest-profile', component: GuestProfileComponent, canActivate: [guestProfileGuard] },
   { path: 'rank-progress', component: RankProgressComponent },
   { path: 'rank', redirectTo: 'rank-progress', pathMatch: 'full' },

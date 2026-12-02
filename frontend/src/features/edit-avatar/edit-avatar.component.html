@@ -1,0 +1,343 @@
+<div class="edit-avatar-screen h-full h-[100dvh] max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <!-- Top Left - Ace of Spades -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <!-- Top Right - Ace of Hearts -->
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♥</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks -->
+  <div class="absolute top-6 left-1/2 translate-x-6 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-28 right-24 text-4xl text-emerald-400/10 select-none pointer-events-none">♦</div>
+  <div class="absolute top-36 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Mobile App Frame Container -->
+  <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden px-4 pt-3 pb-4">
+
+    <!-- 1. Top Header Bar -->
+    <header class="flex items-center justify-between pb-2 flex-shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button"
+                (click)="handleBack()"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                aria-label="Back">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <h1 class="text-lg font-bold tracking-tight text-white leading-tight">
+          Edit Avatar
+        </h1>
+      </div>
+
+      <div class="flex-shrink-0">
+        <img src="/assets/kazhudha_club_badge.png"
+             alt="Kazhudha Club"
+             class="h-8 sm:h-9 object-contain select-none pointer-events-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+      </div>
+    </header>
+
+    <!-- 2. Hero Preview Avatar + Heading -->
+    <section class="flex flex-col items-center justify-center pt-1 pb-2.5 flex-shrink-0" aria-label="Selected avatar preview">
+      <div class="relative">
+        <div class="avatar-gold-ring w-28 h-28 sm:w-32 sm:h-32">
+          <img [src]="previewAvatarUrl()"
+               [alt]="selectedAvatar()?.name || 'Selected Avatar'"
+               class="w-full h-full rounded-full object-cover select-none pointer-events-none" />
+        </div>
+
+        <!-- Camera Badge -->
+        <div class="camera-badge absolute bottom-0 right-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-amber-200/90 shadow-lg flex items-center justify-center text-slate-950"
+             aria-hidden="true">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+            <path d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z"/>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="mt-3 text-lg sm:text-xl font-extrabold text-white tracking-tight text-center">
+        Choose Your Avatar
+      </h2>
+    </section>
+
+    <!-- 3. Segmented Filter Bar (All / Unlocked (N) / Premium) -->
+    <div class="filter-bar-container w-full rounded-full p-1 grid grid-cols-3 items-center mb-3 flex-shrink-0"
+         role="tablist"
+         aria-label="Filter avatars">
+      <button type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'all'"
+              (click)="setTab('all')"
+              class="filter-tab py-2 px-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer focus:outline-none"
+              [class.filter-tab-active]="activeTab() === 'all'"
+              [class.filter-tab-inactive]="activeTab() !== 'all'">
+        All
+      </button>
+
+      <button type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'unlocked'"
+              (click)="setTab('unlocked')"
+              class="filter-tab py-2 px-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer focus:outline-none whitespace-nowrap"
+              [class.filter-tab-active]="activeTab() === 'unlocked'"
+              [class.filter-tab-inactive]="activeTab() !== 'unlocked'"
+              [class.filter-tab-divider]="activeTab() === 'all'">
+        Unlocked ({{ unlockedCount() }})
+      </button>
+
+      <button type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'premium'"
+              (click)="setTab('premium')"
+              class="filter-tab py-2 px-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer focus:outline-none inline-flex items-center justify-center gap-1.5"
+              [class.filter-tab-active]="activeTab() === 'premium'"
+              [class.filter-tab-inactive]="activeTab() !== 'premium'"
+              [class.filter-tab-divider]="activeTab() !== 'premium'">
+        <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Premium</span>
+      </button>
+    </div>
+
+    <!-- 4. Avatar Grid Card -->
+    <section class="avatar-grid-surface flex-1 min-h-0 rounded-2xl p-3.5 sm:p-4 overflow-y-auto custom-scrollbar flex flex-col"
+             aria-label="Avatar catalog">
+      @if (filteredAvatars().length > 0) {
+        <div class="grid grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-3.5 sm:gap-y-4.5 pb-1.5">
+          @for (avatar of filteredAvatars(); track avatar.id) {
+            <button type="button"
+                    (click)="selectAvatar(avatar)"
+                    [attr.aria-label]="avatar.name + (avatar.unlocked ? (isSelected(avatar) ? ' (selected)' : '') : ' (locked, ' + avatar.price_coins + ' coins)')"
+                    [attr.aria-pressed]="isSelected(avatar)"
+                    [title]="avatar.unlocked ? avatar.name : avatar.name + ' — ' + avatar.price_coins + ' coins'"
+                    class="avatar-tile relative aspect-square rounded-full p-[2.5px] transition-all cursor-pointer focus:outline-none"
+                    [class.avatar-tile-selected]="isSelected(avatar)"
+                    [class.avatar-tile-unlocked]="avatar.unlocked && !isSelected(avatar)"
+                    [class.avatar-tile-locked]="!avatar.unlocked">
+              <img [src]="avatar.asset_url"
+                   [alt]="avatar.name"
+                   class="w-full h-full rounded-full object-cover select-none pointer-events-none transition-all"
+                   [class.avatar-img-locked]="!avatar.unlocked" />
+
+              <!-- Selected Checkmark Badge (top-right) -->
+              @if (isSelected(avatar)) {
+                <span class="selected-badge absolute -top-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shadow-md"
+                      aria-hidden="true">
+                  <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-950" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                  </svg>
+                </span>
+              }
+
+              <!-- Locked + Coin Cost Badge (bottom-center) -->
+              @if (!avatar.unlocked) {
+                <span class="locked-badge absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full inline-flex items-center justify-center gap-0.5 shadow-md whitespace-nowrap"
+                      aria-hidden="true">
+                  <svg class="w-2.5 h-2.5 text-slate-200 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                  </svg>
+                  @if (avatar.price_coins > 0) {
+                    <img src="/assets/coin.webp"
+                         alt=""
+                         class="w-3 h-3 object-contain flex-shrink-0 select-none pointer-events-none" />
+                    <span class="text-[10px] font-extrabold text-amber-200">
+                      {{ avatar.price_coins }}
+                    </span>
+                  }
+                </span>
+              }
+            </button>
+          }
+        </div>
+      } @else {
+        <!-- Empty State (e.g., Premium tab before real-money premium avatars are added) -->
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-8 px-4">
+          <div class="w-12 h-12 rounded-full bg-emerald-950/80 border border-amber-400/35 flex items-center justify-center text-amber-300 mb-3 shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-amber-200">Premium Avatars Coming Soon</p>
+          <p class="text-xs text-slate-300/80 mt-1 max-w-[230px] leading-relaxed">
+            Exclusive avatars available for real-money purchase will appear here soon.
+          </p>
+        </div>
+      }
+    </section>
+
+    <!-- Locked / Save Feedback Hint -->
+    @if (statusMessage()) {
+      <p class="text-xs text-amber-200/95 text-center mt-2 flex-shrink-0" role="status">
+        {{ statusMessage() }}
+      </p>
+    }
+
+    <!-- 5. Bottom Action Buttons -->
+    <footer class="pt-3 pb-1 flex flex-col items-center gap-2.5 flex-shrink-0">
+      <button type="button"
+              (click)="saveAvatar()"
+              [disabled]="isSaving() || !selectedAvatar()?.unlocked"
+              class="save-avatar-btn w-full max-w-xs py-3.5 px-6 rounded-full text-base font-extrabold text-slate-950 tracking-wide transition-all cursor-pointer focus:outline-none">
+        @if (isSaving()) {
+          Saving...
+        } @else {
+          Save Avatar
+        }
+      </button>
+
+      <button type="button"
+              (click)="handleCancel()"
+              class="text-sm font-semibold text-slate-200 hover:text-white py-1 px-4 transition-colors cursor-pointer focus:outline-none">
+        Cancel
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- 6. Unlock Avatar Confirmation Modal -->
+  @if (unlockModalAvatar(); as unlockAvatar) {
+    <div class="unlock-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="unlock-avatar-title"
+         (click)="closeUnlockModal()">
+      <div class="unlock-modal-card w-full max-w-sm rounded-3xl p-5 sm:p-6 relative flex flex-col items-center animate-modal-pop"
+           (click)="$event.stopPropagation()">
+
+        <!-- Top-Right Close Button -->
+        <button type="button"
+                (click)="closeUnlockModal()"
+                [disabled]="isPurchasing()"
+                class="unlock-close-btn absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer focus:outline-none"
+                aria-label="Close Unlock Modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- Title with Gold Laurel Wreaths -->
+        <div class="flex items-center justify-center gap-2 mt-1 mb-4">
+          <img src="/assets/laurel_left.webp"
+               alt=""
+               class="w-6 h-6 object-contain select-none pointer-events-none" />
+          <h3 id="unlock-avatar-title" class="text-xl font-extrabold text-white tracking-tight">
+            Unlock Avatar
+          </h3>
+          <img src="/assets/laurel_right.webp"
+               alt=""
+               class="w-6 h-6 object-contain select-none pointer-events-none" />
+        </div>
+
+        <!-- Preview Avatar with Gold Ring & Radial Aura -->
+        <div class="relative flex items-center justify-center mb-3">
+          <div class="unlock-avatar-halo"></div>
+          <div class="avatar-gold-ring w-28 h-28 relative z-10">
+            <img [src]="unlockAvatar.asset_url"
+                 [alt]="unlockAvatar.name"
+                 class="w-full h-full rounded-full object-cover select-none pointer-events-none" />
+          </div>
+        </div>
+
+        <!-- Avatar Name & Price Pill -->
+        <h4 class="text-lg font-extrabold text-white tracking-tight text-center">
+          {{ unlockAvatar.name }}
+        </h4>
+
+        <div class="unlock-price-pill mt-2 mb-4 px-4 py-1.5 rounded-full inline-flex items-center gap-1.5">
+          <img src="/assets/coin.webp"
+               alt=""
+               class="w-4 h-4 object-contain select-none pointer-events-none" />
+          <span class="text-sm font-extrabold text-amber-100">
+            {{ unlockAvatar.price_coins.toLocaleString('en-US') }} Coins
+          </span>
+        </div>
+
+        <!-- Coin Balance Breakdown Card -->
+        <div class="unlock-breakdown-card w-full rounded-2xl px-4 py-3 space-y-2.5 text-sm mb-4">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-200 font-medium">Your Coins</span>
+            <span class="inline-flex items-center gap-1.5 font-extrabold text-white">
+              <img src="/assets/coin.webp" alt="" class="w-4 h-4 object-contain select-none pointer-events-none" />
+              <span>{{ userCoins().toLocaleString('en-US') }}</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-slate-200 font-medium">Price</span>
+            <span class="inline-flex items-center gap-1.5 font-extrabold text-white">
+              <img src="/assets/coin.webp" alt="" class="w-4 h-4 object-contain select-none pointer-events-none" />
+              <span>{{ unlockAvatar.price_coins.toLocaleString('en-US') }}</span>
+            </span>
+          </div>
+
+          @if (remainingAfterPurchase() >= 0) {
+            <div class="border-t border-emerald-400/20 pt-2.5 flex items-center justify-between">
+              <span class="text-[#f5d475] font-bold">
+                Remaining After Purchase
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-extrabold text-[#f5d475]">
+                <img src="/assets/coin.webp" alt="" class="w-4 h-4 object-contain select-none pointer-events-none" />
+                <span>{{ remainingAfterPurchase().toLocaleString('en-US') }}</span>
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- Insufficient Coins / Purchase Error Message -->
+        @if (purchaseError() || !canAffordUnlock()) {
+          <p class="text-xs text-rose-300 text-center mb-3 font-medium" role="alert">
+            {{ purchaseError() || 'Insufficient coins to unlock this avatar.' }}
+          </p>
+        }
+
+        <!-- Modal Action Buttons -->
+        <div class="w-full flex flex-col gap-2.5">
+          <button type="button"
+                  (click)="confirmUnlockAvatar()"
+                  [disabled]="isPurchasing() || !canAffordUnlock()"
+                  class="save-avatar-btn w-full py-3 px-6 rounded-full text-base font-extrabold text-slate-950 tracking-wide inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus:outline-none">
+            <svg class="w-5 h-5 text-slate-950 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.16 14.26l.03-.12.9-1.64h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3.5H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.26-.24z"/>
+            </svg>
+            <span>{{ isPurchasing() ? 'Unlocking...' : 'Buy Avatar' }}</span>
+          </button>
+
+          <button type="button"
+                  (click)="closeUnlockModal()"
+                  [disabled]="isPurchasing()"
+                  class="unlock-cancel-btn w-full py-2.5 px-6 rounded-full text-sm font-bold text-slate-100 hover:text-white transition-all cursor-pointer focus:outline-none">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 7. Avatar Unlocked Celebration Modal -->
+  <app-avatar-unlocked-modal
+    [isOpen]="!!unlockedSuccessAvatar()"
+    [avatarName]="unlockedSuccessAvatar()?.name || ''"
+    (closed)="closeUnlockedSuccessModal()">
+  </app-avatar-unlocked-modal>
+</div>

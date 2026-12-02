@@ -12,13 +12,6 @@ export interface ProfileStat {
   label: string;
 }
 
-export interface AvatarOption {
-  id: string;
-  name: string;
-  src: string;
-  unlocked: boolean;
-}
-
 /**
  * Profile record schema from public.profiles table
  */
@@ -62,7 +55,6 @@ export class ProfileComponent implements OnInit {
 
   /** Modals state */
   readonly showEditNameModal = signal<boolean>(false);
-  readonly showAvatarsModal = signal<boolean>(false);
   readonly showStatsModal = signal<boolean>(false);
   readonly showAchievementsModal = signal<boolean>(false);
   readonly showSettingsModal = signal<boolean>(false);
@@ -97,14 +89,6 @@ export class ProfileComponent implements OnInit {
   /** Sound & Notifications settings */
   readonly soundEnabled = signal<boolean>(true);
   readonly hapticsEnabled = signal<boolean>(true);
-
-  /** Available avatars for selection */
-  readonly availableAvatars = signal<AvatarOption[]>([
-    { id: '1', name: 'Cool Donkey', src: '/avatar/avatar.webp', unlocked: true },
-    { id: '2', name: 'Classic Donkey', src: '/avatar/guest_avatar.webp', unlocked: true },
-    { id: '3', name: 'Golden Ace', src: '/assets/app-logo.png', unlocked: true },
-    { id: '4', name: 'Card Master', src: '/assets/achievement.webp', unlocked: false }
-  ]);
 
   /** Derived display name (from custom edit, profiles.username, Google auth, or default 'Player123') */
   readonly displayName = computed(() => {
@@ -325,40 +309,9 @@ export class ProfileComponent implements OnInit {
     this.closeEditName();
   }
 
-  // Avatar choosing
+  // Avatar choosing -> navigate to Edit Avatar page
   openAvatars(): void {
-    this.showAvatarsModal.set(true);
-  }
-
-  closeAvatars(): void {
-    this.showAvatarsModal.set(false);
-  }
-
-  async selectAvatar(avatar: AvatarOption): Promise<void> {
-    if (avatar.unlocked) {
-      this.selectedAvatarSrc.set(avatar.src);
-      this.profileAvatarUrl.set(avatar.src);
-      this.closeAvatars();
-      const user = this.authService.currentUser();
-      const client = this.authService.client;
-      if (user && client) {
-        try {
-          await client.from('profiles').update({
-            avatar_url: avatar.src,
-            updated_at: new Date().toISOString()
-          }).eq('id', user.id);
-          if (typeof (this.authService as any).setProfile === 'function') {
-            (this.authService as any).setProfile({
-              id: user.id,
-              username: this.profileUsername(),
-              avatar_url: avatar.src
-            });
-          }
-        } catch (err) {
-          console.warn('ProfileComponent: Could not persist avatar to Supabase', err);
-        }
-      }
-    }
+    this.router.navigate(['/edit-avatar']);
   }
 
   // Modals for menu items

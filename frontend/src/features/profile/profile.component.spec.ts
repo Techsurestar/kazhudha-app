@@ -245,26 +245,14 @@ describe('ProfileComponent', () => {
     }));
   });
 
-  it('should persist selected avatar to Supabase profiles on selectAvatar', async () => {
-    const updateSpy = vi.fn().mockReturnValue({
-      eq: vi.fn().mockResolvedValue({ error: null })
-    });
-    mockAuthService.currentUser.set({ id: 'usr-789' });
-    mockAuthService.client = {
-      from: vi.fn().mockReturnValue({
-        update: updateSpy
-      })
-    };
+  it('should navigate to /edit-avatar when avatar or camera badge is clicked without opening a popup modal', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const changeAvatarBtn = el.querySelector('button[aria-label="Change Avatar"]') as HTMLButtonElement;
+    expect(changeAvatarBtn).toBeTruthy();
 
-    const classic = component.availableAvatars().find(a => a.id === '2');
-    if (classic) {
-      await component.selectAvatar(classic);
-      expect(component.avatarUrl()).toBe('/avatar/guest_avatar.webp');
-      expect(mockAuthService.client.from).toHaveBeenCalledWith('profiles');
-      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({
-        avatar_url: '/avatar/guest_avatar.webp'
-      }));
-    }
+    changeAvatarBtn.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/edit-avatar']);
+    expect(el.textContent).not.toContain('Choose Avatar');
   });
 
   it('should display Rank Progress card by default as current feature while hiding menu list options for later release', () => {
@@ -337,16 +325,8 @@ describe('ProfileComponent', () => {
     expect(component.displayName()).toBe('DonkeyKing99');
   });
 
-  it('should open and close Avatars modal and allow picking an unlocked avatar', () => {
+  it('should navigate to /edit-avatar when openAvatars() is called', () => {
     component.openAvatars();
-    expect(component.showAvatarsModal()).toBe(true);
-
-    const classic = component.availableAvatars().find(a => a.id === '2');
-    if (classic) {
-      component.selectAvatar(classic);
-      expect(component.avatarUrl()).toBe('/avatar/guest_avatar.webp');
-    }
-
-    expect(component.showAvatarsModal()).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/edit-avatar']);
   });
 });
