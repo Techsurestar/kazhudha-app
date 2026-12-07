@@ -70,7 +70,7 @@ describe('HomeComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Play Game');
     expect(el.textContent).toContain('Game Guideline');
-    expect(el.textContent).toContain('Sign Out');
+    expect(el.textContent).not.toContain('Sign Out');
     expect(el.textContent).not.toContain('Continue with Google');
   });
 
@@ -79,19 +79,6 @@ describe('HomeComponent', () => {
     const buttons = Array.from(el.querySelectorAll('button'));
     const guidelineButton = buttons.find(b => b.textContent?.includes('Game Guideline'));
     expect(guidelineButton).toBeTruthy();
-  });
-
-  it('should call authService.signOut when Sign Out is clicked', () => {
-    mockAuthService.isAuthenticated.set(true);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    const buttons = Array.from(el.querySelectorAll('button'));
-    const signOutBtn = buttons.find(b => b.textContent?.includes('Sign Out'));
-    expect(signOutBtn).toBeTruthy();
-
-    signOutBtn?.click();
-    expect(mockAuthService.signOut).toHaveBeenCalled();
   });
 
   it('should navigate to /guest-profile when unauthenticated user clicks profile tab', () => {
@@ -112,5 +99,26 @@ describe('HomeComponent', () => {
     component.setActiveTab('profile');
 
     expect(navSpy).toHaveBeenCalledWith(['/profile']);
+  });
+
+  it('should render Quick Links section below the action buttons with 3 items', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const quickLinks = el.querySelector('section[aria-label="Quick Links"]');
+    expect(quickLinks).not.toBeNull();
+    expect(quickLinks?.textContent).toContain('Quick Links');
+    expect(quickLinks?.textContent).toContain('Privacy');
+    expect(quickLinks?.textContent).toContain('Policy');
+    expect(quickLinks?.textContent).toContain('Terms &');
+    expect(quickLinks?.textContent).toContain('Conditions');
+    expect(quickLinks?.textContent).toContain('Contact');
+    expect(quickLinks?.textContent).toContain('Us');
+    expect(quickLinks?.textContent).not.toContain('About Us');
+
+    const privacyLink = quickLinks?.querySelector('a[href="/privacy"]');
+    const termsLink = quickLinks?.querySelector('a[href="/terms"]');
+    const contactLink = quickLinks?.querySelector('a[href="/contact"]');
+    expect(privacyLink).not.toBeNull();
+    expect(termsLink).not.toBeNull();
+    expect(contactLink).not.toBeNull();
   });
 });

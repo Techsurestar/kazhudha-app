@@ -12,6 +12,9 @@ import { MatchAbandonedComponent } from '../features/card-table/components/match
 import { RankProgressComponent } from '../features/rank-progress/rank-progress.component';
 import { FeedbackComponent } from '../features/feedback/feedback.component';
 import { FeedbackSuccessModalComponent } from '../features/feedback/feedback-success-modal/feedback-success-modal.component';
+import { TermsAndConditionsComponent } from '../features/terms-and-conditions/terms-and-conditions.component';
+import { PrivacyPolicyComponent } from '../features/privacy-policy/privacy-policy.component';
+import { ContactUsComponent } from '../features/contact-us/contact-us.component';
 import { AuthService } from '../core/services/auth.service';
 
 /**
@@ -60,5 +63,24 @@ export const routes: Routes = [
   { path: 'feedback-received', component: FeedbackSuccessModalComponent },
   { path: 'feedback-success', redirectTo: 'feedback-received', pathMatch: 'full' },
   { path: 'match-abandoned', component: MatchAbandonedComponent },
-  { path: 'abandoned', redirectTo: 'match-abandoned', pathMatch: 'full' }
+  { path: 'abandoned', redirectTo: 'match-abandoned', pathMatch: 'full' },
+  {
+    path: 'terms',
+    component: TermsAndConditionsComponent,
+    title: 'Terms & Conditions — Kazhudha Club',
+  },
+  { path: 'terms-and-conditions', redirectTo: 'terms', pathMatch: 'full' },
+  { path: 'tos', redirectTo: 'terms', pathMatch: 'full' },
+  {
+    path: 'privacy',
+    component: PrivacyPolicyComponent,
+    title: 'Privacy Policy — Kazhudha Club',
+  },
+  { path: 'privacy-policy', redirectTo: 'privacy', pathMatch: 'full' },
+  {
+    path: 'contact',
+    component: ContactUsComponent,
+    title: 'Contact Us — Kazhudha Club',
+  },
+  { path: 'contact-us', redirectTo: 'contact', pathMatch: 'full' }
 ];

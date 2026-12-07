@@ -4,12 +4,11 @@
   <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden">
 
     <!-- Top Header Bar -->
-    <header class="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
+    <!-- <header class="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
       <div class="flex flex-col items-start cursor-default select-none">
         <h1 class="text-base sm:text-lg font-serif font-black tracking-tight gold-metallic-text leading-tight">
           Kazhudha Club
         </h1>
-        <!-- Ornate gold underline with centered clover flourish -->
         <div class="flex items-center space-x-1.5 mt-0.5 opacity-90">
           <div class="h-[1px] w-8 bg-gradient-to-r from-transparent via-[#d4af37] to-[#d4af37]"></div>
           <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 text-[#f9e396] stroke-[#d4af37] stroke-[2] inline-block" fill="currentColor">
@@ -18,7 +17,7 @@
           <div class="h-[1px] w-8 bg-gradient-to-l from-transparent via-[#d4af37] to-[#d4af37]"></div>
         </div>
       </div>
-    </header>
+    </header> -->
 
     <!-- Home Profile Meta Widget -->
     <section class="px-4 py-1 flex-shrink-0" aria-label="Profile summary">
@@ -37,19 +36,15 @@
       <div class="relative py-1 sm:py-2 flex items-center justify-center flex-shrink-0 select-none">
         <img src="assets/app-logo.png"
              alt="Kazhudha Club Logo"
-             class="w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-[0_0_24px_rgba(233,195,73,0.45)] select-none animate-float" />
+             class="w-64 h-64 sm:w-36 sm:h-36 object-contain drop-shadow-[0_0_24px_rgba(233,195,73,0.45)] select-none animate-float" />
       </div>
 
       <!-- Main Heading & Tagline -->
-      <div class="space-y-1.5 sm:space-y-2 flex-shrink-0">
+      <!-- <div class="space-y-1.5 sm:space-y-2 flex-shrink-0">
         <h2 class="text-2xl sm:text-3xl font-serif font-black text-[#e9c349] gold-text-glow leading-tight tracking-tight">
           Welcome to <br/> Kazhudha Club!
         </h2>
-        <p class="text-xs sm:text-[13px] text-slate-200 font-medium leading-relaxed max-w-[280px] sm:max-w-[320px] mx-auto drop-shadow-md">
-          Ready to pass the blame and skip the shame!<br/>
-          <span class="text-[#f5d475] font-semibold">Ditch the card. Claim the crown.</span>
-        </p>
-      </div>
+      </div> -->
 
       <!-- Action Buttons Container -->
       <div class="w-full space-y-2 sm:space-y-2.5 pt-3 sm:pt-4 flex-shrink-0 max-w-[300px] mx-auto">
@@ -70,11 +65,6 @@
           <app-button routerLink="/how-to-play">
             <book-open-icon [size]="20" />
             <span>Game Guideline</span>
-          </app-button>
-
-          <!-- Sign Out Button -->
-          <app-button variant="secondary" (clicked)="signOut()">
-            <span>Sign Out</span>
           </app-button>
         } @else {
           <!-- Play as Guest Button -->
@@ -108,6 +98,55 @@
           </app-button>
         }
       </div>
+
+      <!-- Quick Links Section -->
+      <section class="quick-links-card w-full mx-auto mt-3.5 sm:mt-4 px-3 py-2.5 rounded-2xl flex-shrink-0"
+               aria-label="Quick Links">
+        <!-- Header with flanking fading gold lines -->
+        <div class="flex items-center gap-2.5 mb-2.5 px-1">
+          <div class="flex-1 h-[1px] bg-gradient-to-r from-transparent to-[#d4af37]/75"></div>
+          <h3 class="text-sm font-serif font-bold text-white tracking-wide whitespace-nowrap">
+            Quick Links
+          </h3>
+          <div class="flex-1 h-[1px] bg-gradient-to-l from-transparent to-[#d4af37]/75"></div>
+        </div>
+
+        <!-- 3-Column Quick Links Row -->
+        <nav class="grid grid-cols-3 items-stretch divide-x divide-[#d4af37]/40" aria-label="Legal and info links">
+          <!-- Privacy Policy -->
+          <a routerLink="/privacy"
+             class="quick-link-item flex flex-col items-center justify-start px-1 py-0.5 text-slate-200 hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none no-underline">
+            <svg class="w-5 h-5 mb-1 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L4 5.5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5.5L12 2zm-1 13.5l-3.5-3.5 1.41-1.41L11 12.67l4.59-4.59L17 9.5 11 15.5z"/>
+            </svg>
+            <span class="text-[10.5px] sm:text-[11px] font-medium leading-tight text-center">
+              Privacy Policy
+            </span>
+          </a>
+
+          <!-- Terms & Conditions -->
+          <a routerLink="/terms"
+             class="quick-link-item flex flex-col items-center justify-start px-1 py-0.5 text-slate-200 hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none no-underline">
+            <svg class="w-5 h-5 mb-1 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            </svg>
+            <span class="text-[10.5px] sm:text-[11px] font-medium leading-tight text-center">
+              Terms &amp; Conditions
+            </span>
+          </a>
+
+          <!-- Contact Us -->
+          <a routerLink="/contact"
+             class="quick-link-item flex flex-col items-center justify-start px-1 py-0.5 text-slate-200 hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none no-underline">
+            <svg class="w-5 h-5 mb-1 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <span class="text-[10.5px] sm:text-[11px] font-medium leading-tight text-center">
+              Contact Us
+            </span>
+          </a>
+        </nav>
+      </section>
     </main>
 
     <!-- Bottom Navigation Bar -->

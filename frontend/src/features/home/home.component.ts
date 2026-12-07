@@ -67,14 +67,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  async signOut(): Promise<void> {
-    try {
-      await this.authService.signOut();
-    } catch (err) {
-      console.error('HomeComponent: Sign-Out error', err);
-    }
-  }
-
   ngAfterViewInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.initWebGL();

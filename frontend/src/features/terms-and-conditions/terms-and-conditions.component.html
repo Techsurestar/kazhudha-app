@@ -1,0 +1,133 @@
+<div class="terms-screen min-h-[100dvh] h-full max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♥</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks -->
+  <div class="absolute top-12 left-1/2 -translate-x-1/2 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-32 right-14 text-4xl text-emerald-400/10 select-none pointer-events-none">♦</div>
+  <div class="absolute top-44 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-2xl mx-auto h-full flex flex-col relative z-10 overflow-hidden px-4 pt-3 pb-4">
+
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between pb-3 border-b border-emerald-400/15 flex-shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button"
+                (click)="goBack()"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                aria-label="Back">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">
+            Terms &amp; Conditions
+          </h1>
+          <p class="text-[11px] sm:text-xs text-[#e9c349]/90 font-medium">
+            Effective {{ effectiveDate }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex-shrink-0">
+        <img src="/assets/kazhudha_club_badge.png"
+             alt="Kazhudha Club"
+             class="h-8 sm:h-9 object-contain select-none pointer-events-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+      </div>
+    </header>
+
+    <!-- Scrollable Legal Document Body -->
+    <main class="flex-1 overflow-y-auto min-h-0 custom-scrollbar pt-4 pb-6 space-y-4 pr-1">
+
+      <!-- Intro Card -->
+      <section class="terms-card rounded-2xl p-4 sm:p-5" aria-label="Introduction">
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          Welcome to <strong class="text-[#f5d475]">Kazhudha Club</strong>. By accessing or playing Kazhudha Club—whether
+          as a Guest or as a signed-in player—you agree to be bound by these Terms and Conditions. If you do not agree
+          with these Terms, please discontinue use of the Service.
+        </p>
+
+        <!-- Quick-Jump Navigation -->
+        <nav class="mt-4 pt-3 border-t border-emerald-400/15" aria-label="Terms sections">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Quick Navigation
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            @for (section of sections; track section.id) {
+              <button type="button"
+                      (click)="scrollToSection(section.id)"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/80 border border-amber-400/25 text-amber-100/90 hover:border-amber-300/60 hover:text-white transition-colors cursor-pointer">
+                {{ section.number }}. {{ section.title }}
+              </button>
+            }
+          </div>
+        </nav>
+      </section>
+
+      <!-- Legal Sections -->
+      <article class="space-y-3.5" aria-label="Terms and Conditions details">
+        @for (section of sections; track section.id) {
+          <section [id]="section.id"
+                   class="terms-card rounded-2xl p-4 sm:p-5 scroll-mt-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight mb-2.5">
+              {{ section.number }}. {{ section.title }}
+            </h2>
+
+            @if (section.paragraphs?.length) {
+              <div class="space-y-2 mb-2.5">
+                @for (paragraph of section.paragraphs; track $index) {
+                  <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+                    {{ paragraph }}
+                  </p>
+                }
+              </div>
+            }
+
+            @if (section.bullets?.length) {
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-200/95 leading-relaxed list-disc pl-5">
+                @for (bullet of section.bullets; track $index) {
+                  <li>
+                    @if (bullet.label) {
+                      <strong class="text-white font-semibold">{{ bullet.label }}:</strong>
+                    }
+                    {{ bullet.text }}
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </article>
+
+      <!-- Document Footer -->
+      <footer class="text-center pt-2 pb-4 text-[11px] sm:text-xs text-slate-400">
+        <p>Kazhudha Club &bull; Last Updated {{ effectiveDate }}</p>
+      </footer>
+
+    </main>
+
+  </div>
+</div>
