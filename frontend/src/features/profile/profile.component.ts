@@ -1,6 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
@@ -38,7 +37,6 @@ import { calculateRankProgress } from '../rank-progress/services/rank-progressio
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     BottomNavComponent,
     ButtonComponent
   ],
@@ -54,7 +52,6 @@ export class ProfileComponent implements OnInit {
   readonly activeTab = signal<'home' | 'play' | 'leaderboard' | 'profile'>('profile');
 
   /** Modals state */
-  readonly showEditNameModal = signal<boolean>(false);
   readonly showStatsModal = signal<boolean>(false);
   readonly showAchievementsModal = signal<boolean>(false);
   readonly showSettingsModal = signal<boolean>(false);
@@ -69,7 +66,6 @@ export class ProfileComponent implements OnInit {
 
   /** Editing custom name */
   readonly customName = signal<string>('');
-  readonly editNameInput = signal<string>('');
 
   /** Custom selected avatar */
   readonly selectedAvatarSrc = signal<string>('');
@@ -271,42 +267,9 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  // Name editing
+  // Name editing -> navigate to Edit Player Name page
   openEditName(): void {
-    this.editNameInput.set(this.displayName());
-    this.showEditNameModal.set(true);
-  }
-
-  closeEditName(): void {
-    this.showEditNameModal.set(false);
-  }
-
-  async saveName(): Promise<void> {
-    const trimmed = this.editNameInput().trim();
-    if (trimmed && trimmed.length >= 3 && trimmed.length <= 20) {
-      this.customName.set(trimmed);
-      this.profileUsername.set(trimmed);
-      const user = this.authService.currentUser();
-      const client = this.authService.client;
-      if (user && client) {
-        try {
-          await client.from('profiles').update({
-            username: trimmed,
-            updated_at: new Date().toISOString()
-          }).eq('id', user.id);
-          if (typeof (this.authService as any).setProfile === 'function') {
-            (this.authService as any).setProfile({
-              id: user.id,
-              username: trimmed,
-              avatar_url: this.profileAvatarUrl()
-            });
-          }
-        } catch (err) {
-          console.warn('ProfileComponent: Could not persist username to Supabase', err);
-        }
-      }
-    }
-    this.closeEditName();
+    this.router.navigate(['/edit-player-name']);
   }
 
   // Avatar choosing -> navigate to Edit Avatar page

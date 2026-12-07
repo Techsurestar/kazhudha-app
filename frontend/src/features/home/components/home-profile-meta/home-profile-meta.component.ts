@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input, output, computed, inject, signal, effect, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject, signal, effect, untracked, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../core/services/auth.service';
 import { resolveAvatarUrl } from '../../../../core/utils/avatar.util';
@@ -20,6 +20,10 @@ export class HomeProfileMetaComponent implements OnInit {
   readonly profileUsername = signal<string>('');
   readonly profileAvatarUrl = signal<string>('');
   readonly profileXp = signal<number>(0);
+
+  /** Tracks the user ID whose profile has already been fetched to prevent duplicate/looping requests */
+  private lastFetchedUserId: string | null = null;
+  private fetchInFlightPromise: Promise<void> | null = null;
 
   /** Optional inputs for manual override, testing or previewing */
   readonly xp = input<number | undefined>(undefined);
@@ -142,17 +146,25 @@ export class HomeProfileMetaComponent implements OnInit {
     // Immediately seed from AuthService's cached profile (0ms delay)
     this.seedFromAuthService();
 
-    // React to auth state changes to fetch or clear profiles table data
+    // React to auth user transitions only (untracked reads avoid re-triggering on setProfile/signal updates)
     effect(() => {
       const user = this.currentUser;
-      if (user) {
-        this.seedFromAuthService();
-        this.fetchProfile();
-      } else {
-        this.profileUsername.set('');
-        this.profileAvatarUrl.set('');
-        this.profileXp.set(0);
-      }
+      const userId: string | null = user?.id ?? null;
+
+      untracked(() => {
+        if (userId) {
+          this.seedFromAuthService();
+          if (this.lastFetchedUserId !== userId) {
+            this.lastFetchedUserId = userId;
+            void this.fetchProfile();
+          }
+        } else {
+          this.lastFetchedUserId = null;
+          this.profileUsername.set('');
+          this.profileAvatarUrl.set('');
+          this.profileXp.set(0);
+        }
+      });
     });
   }
 
@@ -174,12 +186,32 @@ export class HomeProfileMetaComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    if (this.isAuthenticated) {
+    const userId: string | null = this.currentUser?.id ?? null;
+    if (this.isAuthenticated && userId !== this.lastFetchedUserId) {
+      if (userId) {
+        this.lastFetchedUserId = userId;
+      }
       await this.fetchProfile();
     }
   }
 
   async fetchProfile(): Promise<void> {
+    if (this.fetchInFlightPromise) {
+      return this.fetchInFlightPromise;
+    }
+
+    const run = this.performFetchProfile();
+    this.fetchInFlightPromise = run;
+    try {
+      await run;
+    } finally {
+      if (this.fetchInFlightPromise === run) {
+        this.fetchInFlightPromise = null;
+      }
+    }
+  }
+
+  private async performFetchProfile(): Promise<void> {
     if (!this.authService) return;
     let user = this.currentUser;
     if (!user && typeof this.authService.waitForAuthReady === 'function') {
@@ -188,6 +220,8 @@ export class HomeProfileMetaComponent implements OnInit {
     }
     const client = this.authService.client;
     if (!user || !client) return;
+
+    this.lastFetchedUserId = user.id ?? null;
 
     try {
       const { data, error } = await client

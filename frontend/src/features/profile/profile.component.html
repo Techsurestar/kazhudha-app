@@ -290,44 +290,6 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Edit Name Modal -->
-  @if (showEditNameModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay animate-fadeIn">
-      <div class="modal-card w-full max-w-sm rounded-2xl p-5 flex flex-col space-y-4 relative shadow-2xl">
-        <div class="flex items-center justify-between border-b border-[#e9c349]/20 pb-2">
-          <div class="flex items-center space-x-2">
-            <span class="text-xl">✏️</span>
-            <h3 class="text-base font-serif font-black text-[#e9c349] tracking-tight">Edit Player Name</h3>
-          </div>
-          <button type="button"
-                  (click)="closeEditName()"
-                  class="text-slate-400 hover:text-white transition-colors cursor-pointer text-lg p-1">
-            ✕
-          </button>
-        </div>
-
-        <div class="space-y-2">
-          <label class="text-xs text-slate-300 font-medium">New Display Name</label>
-          <input type="text"
-                 [ngModel]="editNameInput()"
-                 (ngModelChange)="editNameInput.set($event)"
-                 maxlength="20"
-                 placeholder="Enter name"
-                 class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-emerald-500/40 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-[#f5d475]" />
-        </div>
-
-        <div class="flex gap-2 pt-2">
-          <app-button variant="secondary" size="sm" (clicked)="closeEditName()">
-            <span>Cancel</span>
-          </app-button>
-          <app-button variant="primary" size="sm" (clicked)="saveName()">
-            <span>Save</span>
-          </app-button>
-        </div>
-      </div>
-    </div>
-  }
-
   <!-- Statistics Modal -->
   @if (showStatsModal()) {
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay animate-fadeIn">

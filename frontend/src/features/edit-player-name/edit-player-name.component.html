@@ -1,0 +1,212 @@
+<div class="edit-name-screen h-full h-[100dvh] max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <!-- Top Left - Ace of Spades -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <!-- Top Right - Ace of Hearts -->
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♥</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♥</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks -->
+  <div class="absolute top-6 left-1/2 translate-x-6 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-28 right-24 text-4xl text-emerald-400/10 select-none pointer-events-none">♦</div>
+  <div class="absolute top-36 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Mobile App Frame Container -->
+  <div class="w-full max-w-md mx-auto h-full flex flex-col relative z-10 overflow-hidden px-4 pt-3 pb-4">
+
+    <!-- 1. Top Header Bar -->
+    <header class="flex items-center justify-between pb-2 flex-shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button"
+                (click)="handleBack()"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                aria-label="Back">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <h1 class="text-lg font-bold tracking-tight text-white leading-tight">
+          Edit Player Name
+        </h1>
+      </div>
+
+      <div class="flex-shrink-0">
+        <img src="/assets/kazhudha_club_badge.png"
+             alt="Kazhudha Club"
+             class="h-8 sm:h-9 object-contain select-none pointer-events-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+      </div>
+    </header>
+
+    <!-- 2. Main Scrollable Content -->
+    <main class="flex-1 flex flex-col items-center pt-3 overflow-y-auto min-h-0 custom-scrollbar">
+
+      <!-- Centered Hero Avatar -->
+      <div class="relative flex items-center justify-center mb-5 flex-shrink-0">
+        <div class="avatar-halo"></div>
+        <div class="avatar-gold-ring w-24 h-24 sm:w-28 sm:h-28 relative z-10">
+          <img [src]="effectiveAvatarUrl()"
+               alt="Player Avatar"
+               class="w-full h-full rounded-full object-cover select-none pointer-events-none" />
+        </div>
+      </div>
+
+      <!-- Change Player Name Card -->
+      <section class="change-name-card w-full rounded-3xl p-5 sm:p-6 flex flex-col"
+               aria-label="Change Player Name">
+        <h2 class="text-xl font-extrabold text-white tracking-tight text-center">
+          Change Player Name
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300/90 text-center mt-1.5 mb-5">
+          Choose a unique name to represent you in the game.
+        </p>
+
+        <!-- Input Label & Character Counter -->
+        <div class="flex items-center justify-between mb-2">
+          <label for="player-name-input" class="text-sm font-bold text-white">
+            Player Name
+          </label>
+          <span class="text-xs font-semibold tabular-nums"
+                [class]="isLengthValid() ? 'text-slate-300' : 'text-rose-300'">
+            {{ charCount() }} / 20
+          </span>
+        </div>
+
+        <!-- Text Input with Gold Border & Clear Button -->
+        <div class="relative mb-4">
+          <input id="player-name-input"
+                 type="text"
+                 [ngModel]="playerNameInput()"
+                 (ngModelChange)="onNameChange($event)"
+                 maxlength="20"
+                 autocomplete="off"
+                 spellcheck="false"
+                 placeholder="Enter player name"
+                 class="player-name-input w-full pl-4 pr-10 py-3 rounded-2xl text-white placeholder-slate-400/70 text-base font-medium focus:outline-none transition-all"
+                 [class.input-invalid]="saveError() || uniquenessStatus() === 'taken'" />
+
+          @if (playerNameInput().length > 0) {
+            <button type="button"
+                    (click)="clearName()"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                    aria-label="Clear player name">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          }
+        </div>
+
+        <!-- Validation Checklist -->
+        <ul class="space-y-2.5 text-xs sm:text-sm mb-5" aria-label="Player name rules">
+          <!-- Rule 1: 3 - 20 characters -->
+          <li class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
+                  [class]="isLengthValid() ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500/25 border border-rose-400/60 text-rose-300'">
+              @if (isLengthValid()) {
+                <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              } @else {
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              }
+            </span>
+            <span [class]="isLengthValid() ? 'text-slate-200' : 'text-rose-300'">
+              3 – 20 characters
+            </span>
+          </li>
+
+          <!-- Rule 2: Letters, numbers, underscore (_) only -->
+          <li class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
+                  [class]="isPatternValid() ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500/25 border border-rose-400/60 text-rose-300'">
+              @if (isPatternValid()) {
+                <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              } @else {
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              }
+            </span>
+            <span [class]="isPatternValid() ? 'text-slate-200' : 'text-rose-300'">
+              Letters, numbers, underscore (_) only
+            </span>
+          </li>
+
+          <!-- Rule 3: Must be unique -->
+          <li class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
+                  [class]="isUniqueValid() ? 'bg-emerald-400 text-slate-950' : (uniquenessStatus() === 'taken' ? 'bg-rose-500/25 border border-rose-400/60 text-rose-300' : 'bg-slate-600/40 border border-slate-400/40 text-slate-300')">
+              @if (isUniqueValid()) {
+                <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              } @else {
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              }
+            </span>
+            <span [class]="uniquenessStatus() === 'taken' ? 'text-rose-300 font-medium' : 'text-slate-200'">
+              @if (uniquenessStatus() === 'checking') {
+                Checking availability...
+              } @else if (uniquenessStatus() === 'taken') {
+                Must be unique (already taken)
+              } @else {
+                Must be unique
+              }
+            </span>
+          </li>
+        </ul>
+
+        <!-- Error Alert -->
+        @if (saveError()) {
+          <p class="text-xs text-rose-300 text-center mb-4 font-medium" role="alert">
+            {{ saveError() }}
+          </p>
+        }
+
+        <!-- Bottom Action Buttons -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <app-button
+            variant="secondary"
+            size="md"
+            [fullWidth]="true"
+            [disabled]="isSaving()"
+            (clicked)="handleCancel()">
+            <span>Cancel</span>
+          </app-button>
+
+          <app-button
+            variant="primary"
+            size="md"
+            [fullWidth]="true"
+            [disabled]="!isFormValid() || isSaving()"
+            [loading]="isSaving()"
+            (clicked)="saveChanges()">
+            <span>{{ isSaving() ? 'Saving...' : 'Save Changes' }}</span>
+          </app-button>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+</div>

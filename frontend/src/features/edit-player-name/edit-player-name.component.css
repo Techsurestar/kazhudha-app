@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  background-color: #062613;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  position: relative;
+}
+
+.edit-name-screen {
+  background-color: #062613;
+  background-image:
+    radial-gradient(circle at 50% 20%, rgba(16, 75, 40, 0.5) 0%, rgba(3, 20, 10, 0.98) 100%),
+    url("https://www.transparenttextures.com/patterns/felt.png");
+  background-attachment: fixed;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.watermark-card {
+  opacity: 0.15;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.9));
+}
+
+.avatar-halo {
+  position: absolute;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 212, 117, 0.3) 0%, rgba(74, 222, 128, 0.12) 50%, transparent 72%);
+  pointer-events: none;
+}
+
+.avatar-gold-ring {
+  background: linear-gradient(135deg, #fceabb 0%, #f8b500 25%, #fceabb 50%, #d4af37 75%, #fceabb 100%);
+  padding: 3.5px;
+  border-radius: 9999px;
+  box-shadow:
+    0 0 26px rgba(245, 212, 117, 0.42),
+    0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+.change-name-card {
+  background: radial-gradient(circle at 50% 0%, rgba(14, 54, 30, 0.78) 0%, rgba(4, 24, 13, 0.9) 100%);
+  border: 1.5px solid rgba(229, 193, 88, 0.45);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.58),
+    inset 0 1px 1px rgba(255, 255, 255, 0.06);
+}
+
+.player-name-input {
+  background: rgba(3, 18, 9, 0.78);
+  border: 1.5px solid rgba(245, 196, 61, 0.85);
+  box-shadow: 0 0 12px rgba(245, 196, 61, 0.18), inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.player-name-input:focus {
+  border-color: #fde047;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.32), inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.player-name-input.input-invalid {
+  border-color: rgba(251, 113, 133, 0.85);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.22), inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(233, 195, 73, 0.28);
+  border-radius: 4px;
+}

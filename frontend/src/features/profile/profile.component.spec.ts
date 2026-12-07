@@ -223,26 +223,14 @@ describe('ProfileComponent', () => {
     expect(resolveAvatarUrl('')).toBe('/avatar/avatar.webp');
   });
 
-  it('should persist updated username to Supabase profiles on saveName', async () => {
-    const updateSpy = vi.fn().mockReturnValue({
-      eq: vi.fn().mockResolvedValue({ error: null })
-    });
-    mockAuthService.currentUser.set({ id: 'usr-789' });
-    mockAuthService.client = {
-      from: vi.fn().mockReturnValue({
-        update: updateSpy
-      })
-    };
+  it('should navigate to /edit-player-name when Edit Name button is clicked without opening a popup modal', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const editNameBtn = el.querySelector('button[aria-label="Edit Name"]') as HTMLButtonElement;
+    expect(editNameBtn).toBeTruthy();
 
-    component.openEditName();
-    component.editNameInput.set('CosmicAce');
-    await component.saveName();
-
-    expect(component.displayName()).toBe('CosmicAce');
-    expect(mockAuthService.client.from).toHaveBeenCalledWith('profiles');
-    expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({
-      username: 'CosmicAce'
-    }));
+    editNameBtn.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/edit-player-name']);
+    expect(el.textContent).not.toContain('New Display Name');
   });
 
   it('should navigate to /edit-avatar when avatar or camera badge is clicked without opening a popup modal', () => {
@@ -314,15 +302,9 @@ describe('ProfileComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/game']);
   });
 
-  it('should open and close Edit Name modal', () => {
+  it('should navigate to /edit-player-name when openEditName() is called', () => {
     component.openEditName();
-    expect(component.showEditNameModal()).toBe(true);
-
-    component.editNameInput.set('DonkeyKing99');
-    component.saveName();
-
-    expect(component.showEditNameModal()).toBe(false);
-    expect(component.displayName()).toBe('DonkeyKing99');
+    expect(router.navigate).toHaveBeenCalledWith(['/edit-player-name']);
   });
 
   it('should navigate to /edit-avatar when openAvatars() is called', () => {

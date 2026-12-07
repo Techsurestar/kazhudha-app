@@ -219,5 +219,54 @@ describe('HomeProfileMetaComponent', () => {
       const rankBadge = el.querySelector('.inline-flex.items-center.rounded-full');
       expect(rankBadge?.textContent).toContain('Amateur');
     });
+
+    it('should not loop profile queries when AuthService.userProfile updates via setProfile', async () => {
+      const userProfileSig = signal<any>({
+        id: 'user-abc-123',
+        username: 'OldName',
+        avatar_url: 'avatar.webp',
+        xp: 100
+      });
+
+      const fromSpy = vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({
+          data: {
+            username: 'FreshName',
+            avatar_url: 'avatar.webp',
+            xp: 250
+          },
+          error: null
+        })
+      });
+
+      const reactiveAuthMock = {
+        isAuthenticated: signal(true),
+        currentUser: signal({ id: 'user-abc-123' }),
+        userProfile: userProfileSig,
+        setProfile: vi.fn((p: any) => userProfileSig.set({ ...p })),
+        displayName: signal('Player123'),
+        avatarUrl: signal('/avatar/avatar.webp'),
+        client: { from: fromSpy },
+        waitForAuthReady: vi.fn().mockResolvedValue(true)
+      };
+
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [HomeProfileMetaComponent],
+        providers: [{ provide: AuthService, useValue: reactiveAuthMock }]
+      }).compileComponents();
+
+      const f = TestBed.createComponent(HomeProfileMetaComponent);
+      f.detectChanges();
+      await new Promise((r) => setTimeout(r, 30));
+      f.detectChanges();
+      await new Promise((r) => setTimeout(r, 30));
+
+      expect(fromSpy).toHaveBeenCalledTimes(1);
+      expect(reactiveAuthMock.setProfile).toHaveBeenCalledTimes(1);
+      expect(f.componentInstance.displayName()).toBe('FreshName');
+    });
   });
 });
