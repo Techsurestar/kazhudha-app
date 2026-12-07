@@ -15,6 +15,9 @@ import { FeedbackSuccessModalComponent } from '../features/feedback/feedback-suc
 import { TermsAndConditionsComponent } from '../features/terms-and-conditions/terms-and-conditions.component';
 import { PrivacyPolicyComponent } from '../features/privacy-policy/privacy-policy.component';
 import { ContactUsComponent } from '../features/contact-us/contact-us.component';
+import { AboutKazhudhaComponent } from '../features/about-kazhudha/about-kazhudha.component';
+import { GameGuidelineComponent } from '../features/game-guideline/game-guideline.component';
+import { FaqComponent } from '../features/faq/faq.component';
 import { AuthService } from '../core/services/auth.service';
 
 /**
@@ -82,5 +85,26 @@ export const routes: Routes = [
     component: ContactUsComponent,
     title: 'Contact Us — Kazhudha Club',
   },
-  { path: 'contact-us', redirectTo: 'contact', pathMatch: 'full' }
+  { path: 'contact-us', redirectTo: 'contact', pathMatch: 'full' },
+  {
+    path: 'about',
+    component: AboutKazhudhaComponent,
+    title: 'About Kazhudha — Kazhudha Club',
+  },
+  { path: 'about-kazhudha', redirectTo: 'about', pathMatch: 'full' },
+  { path: 'about-us', redirectTo: 'about', pathMatch: 'full' },
+  {
+    path: 'guideline',
+    component: GameGuidelineComponent,
+    title: 'Game Guideline — Kazhudha Club',
+  },
+  { path: 'game-guideline', redirectTo: 'guideline', pathMatch: 'full' },
+  { path: 'rules', redirectTo: 'guideline', pathMatch: 'full' },
+  {
+    path: 'faq',
+    component: FaqComponent,
+    title: 'FAQ — Kazhudha Club',
+  },
+  { path: 'faqs', redirectTo: 'faq', pathMatch: 'full' },
+  { path: 'frequently-asked-questions', redirectTo: 'faq', pathMatch: 'full' }
 ];

@@ -1010,20 +1010,18 @@
         </div>
 
         <!-- Modal Footer -->
-        <div class="p-3 border-t border-[#e9c349]/20 bg-black/30 flex justify-between items-center gap-2">
+        <div class="p-3 border-t border-[#e9c349]/20 bg-black/30 grid grid-cols-2 justify-between items-center gap-2">
           <app-button
             variant="secondary"
             size="sm"
-            [fullWidth]="false"
             (clicked)="closeRulesModal()">
             <span>Close</span>
           </app-button>
           <app-button
             variant="primary"
             size="sm"
-            [fullWidth]="false"
             (clicked)="playNow()">
-            <span>Start Game →</span>
+            <span>Play Now</span>
           </app-button>
         </div>
 

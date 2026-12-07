@@ -1,0 +1,310 @@
+<div class="guideline-screen min-h-[100dvh] h-full max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      K<br/><span class="text-lg">♥</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♥</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      K<br/><span class="text-lg">♥</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks -->
+  <div class="absolute top-12 left-1/2 -translate-x-1/2 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-32 right-14 text-4xl text-emerald-400/10 select-none pointer-events-none">♦</div>
+  <div class="absolute top-44 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-3xl mx-auto h-full flex flex-col relative z-10 overflow-hidden px-4 pt-3 pb-4">
+
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between pb-3 border-b border-emerald-400/15 flex-shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button"
+                (click)="goBack()"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                aria-label="Back">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">
+            Game Guideline
+          </h1>
+          <p class="text-[11px] sm:text-xs text-[#e9c349]/90 font-medium">
+            Official Rules, Card Power &amp; Scoring
+          </p>
+        </div>
+      </div>
+
+      <div class="flex-shrink-0">
+        <img src="/assets/kazhudha_club_badge.png"
+             alt="Kazhudha Club"
+             class="h-8 sm:h-9 object-contain select-none pointer-events-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+      </div>
+    </header>
+
+    <!-- Scrollable Body -->
+    <main class="flex-1 overflow-y-auto min-h-0 custom-scrollbar pt-4 pb-6 space-y-4 pr-1">
+
+      <!-- Quick Jump Section Pills -->
+      <nav aria-label="Guideline sections" class="flex flex-wrap gap-1.5">
+        @for (section of sections; track section.id) {
+          <button type="button"
+                  (click)="scrollToSection(section.id)"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/30 border border-[#e9c349]/25 text-amber-100/90 hover:bg-[#e9c349]/15 hover:border-[#e9c349]/60 transition-colors cursor-pointer focus:outline-none">
+            {{ section.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- 1. Deal & Goal -->
+      <section id="setup" class="guideline-card rounded-2xl p-5 sm:p-6 space-y-3" aria-label="Deal, Goal and First Lead">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#f5d475] text-xs font-extrabold flex items-center justify-center">
+            1
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight">
+            Deal, Goal &amp; First Lead
+          </h2>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+          <strong class="text-white">Kazhudha</strong> (meaning <em class="text-amber-200 not-italic font-semibold">Donkey</em>) is a fast-paced 4-player trick-shedding card game played with a standard <strong class="text-white">52-card deck</strong> (no Jokers). Each player is dealt <strong class="text-white">13 cards</strong> at the start of every round.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div class="rounded-xl bg-black/25 border border-emerald-400/15 p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e9c349] mb-1">Objective</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Shed all cards from your hand as early as possible. Avoid finishing last as the Kazhudha.
+            </p>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-emerald-400/15 p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e9c349] mb-1">Opening Lead</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Whoever holds the <strong class="text-white">Ace of Spades (A♠)</strong> leads the very first trick of the round.
+            </p>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-emerald-400/15 p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e9c349] mb-1">Turn Direction</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Players act one by one in seat order around the table until the trick finishes cleanly or via Vettu.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Card Power & Suit Hierarchy -->
+      <section id="card-power" class="guideline-card rounded-2xl p-5 sm:p-6 space-y-3" aria-label="Card Power and Hierarchy">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#f5d475] text-xs font-extrabold flex items-center justify-center">
+            2
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight">
+            Card Power &amp; Suit Hierarchy
+          </h2>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+          All four suits (<strong class="text-white">♠ Spades</strong>, <strong class="text-rose-300">♥ Hearts</strong>, <strong class="text-white">♣ Clubs</strong>, <strong class="text-rose-300">♦ Diamonds</strong>) follow the exact same descending card ranking. Suits do not outrank one another; only rank decides who holds the highest card of the lead suit.
+        </p>
+
+        <div class="rounded-xl bg-black/30 border border-emerald-400/15 p-3 text-center">
+          <div class="text-[11px] sm:text-xs font-mono font-bold text-amber-200 tracking-wide">
+            A (14, Highest) &gt; K (13) &gt; Q (12) &gt; J (11) &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 3 &gt; 2 (Lowest)
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+          @for (item of cardRanks; track item.rank) {
+            <div class="flex flex-col items-center gap-1">
+              <app-card
+                [rank]="item.rank"
+                [suit]="item.suit"
+                [cardClass]="'w-10 h-14 p-1 rounded-md shadow'"
+                [cornerSize]="'text-[10px]'"
+                [cornerIconSize]="'w-2.5 h-2.5 mb-1'"
+                [centerSize]="'w-5 h-5'"
+                [centerClass]="'translate-x-0.5 translate-y-1.5'">
+              </app-card>
+              <span class="text-[10px] font-semibold text-slate-300/85">
+                {{ item.note ?? item.power }}
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- 3. Following the Suit -->
+      <section id="follow-suit" class="guideline-card rounded-2xl p-5 sm:p-6 space-y-3" aria-label="Following the Suit">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#f5d475] text-xs font-extrabold flex items-center justify-center">
+            3
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight">
+            Following the Suit (Clean Trick)
+          </h2>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+          The first card played in a trick sets the <strong class="text-white">lead suit</strong>. Every player after the leader <strong class="text-white">must play a card of the same suit</strong> if they have one.
+        </p>
+
+        <div class="rounded-xl bg-black/25 border border-emerald-400/15 p-3.5 space-y-3">
+          <div class="text-xs font-bold text-emerald-300">
+            Example: Hearts (♥) Trick Cleared
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'7'" [suit]="'HEARTS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] text-slate-300">P1 Leads 7♥</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'K'" [suit]="'HEARTS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow ring-2 ring-[#e9c349]'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] font-bold text-[#f5d475]">P2 Plays K♥ (Highest)</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'3'" [suit]="'HEARTS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] text-slate-300">P3 Plays 3♥</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'Q'" [suit]="'HEARTS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] text-slate-300">P4 Plays Q♥</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            When all active players follow the lead suit, the trick is cleared from the table and <strong class="text-white">nobody picks up any cards</strong>. The player with the highest card of the lead suit (<strong class="text-[#f5d475]">K♥</strong>) leads the next trick.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. The Strike (Vettu) -->
+      <section id="vettu" class="guideline-card rounded-2xl p-5 sm:p-6 space-y-3" aria-label="The Strike or Vettu">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-extrabold flex items-center justify-center">
+            4
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight">
+            The Strike (&ldquo;Vettu&rdquo;)
+          </h2>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+          If you hold <strong class="text-white">zero cards</strong> of the lead suit, you are out of that suit and may play <strong class="text-rose-300">any card from another suit</strong>. This tactical cut is called a <strong class="text-white">Strike (Vettu)</strong>.
+        </p>
+
+        <div class="rounded-xl bg-black/25 border border-rose-400/25 p-3.5 space-y-3">
+          <div class="text-xs font-bold text-rose-300">
+            Example: Vettu Penalty Pickup
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'9'" [suit]="'CLUBS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] text-slate-300">P1 Leads 9♣</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'K'" [suit]="'CLUBS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow ring-2 ring-amber-400'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] font-bold text-amber-300">P2 Plays K♣ (Highest)</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <app-card [rank]="'5'" [suit]="'DIAMONDS'" [cardClass]="'w-11 h-16 p-1 rounded-md shadow ring-2 ring-rose-500'" [cornerSize]="'text-[11px]'" [cornerIconSize]="'w-2.5 h-2.5 mb-1'" [centerSize]="'w-6 h-6'" [centerClass]="'translate-x-1 translate-y-1.5'"></app-card>
+              <span class="text-[10px] font-bold text-rose-300">P3 Vettu! 5♦</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Play <strong class="text-white">stops immediately</strong>—Player 4 does not play. Every card currently on the table (<strong class="text-white">9♣, K♣, 5♦</strong>) is dumped into the hand of the player who played the <strong class="text-white">highest card of the original lead suit</strong> (<strong class="text-amber-300">P2 with K♣</strong>), who then leads the next trick.
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. Scoring & Winning -->
+      <section id="scoring" class="guideline-card rounded-2xl p-5 sm:p-6 space-y-3" aria-label="Scoring and Winning">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#f5d475] text-xs font-extrabold flex items-center justify-center">
+            5
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#f5d475] tracking-tight">
+            Scoring &amp; Winning the Match
+          </h2>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+          Points are awarded at the end of each round in the order players empty their hands. Matches continue round after round until one or more players reach <strong class="text-white">100 points or more</strong>—the player with the highest total score wins!
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          @for (tier of scoringTiers; track tier.placement) {
+            <div class="rounded-xl bg-black/25 border border-emerald-400/15 p-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-white">
+                  {{ tier.placement }}
+                </div>
+                <p class="text-[11px] text-slate-300/90 mt-0.5 leading-snug">
+                  {{ tier.description }}
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-[#e9c349]/15 border border-[#e9c349]/35 text-[#f5d475] font-extrabold text-xs whitespace-nowrap">
+                {{ tier.points }}
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Call to Action Buttons -->
+      <section class="grid grid-cols-2 items-center justify-center gap-3 pt-1" aria-label="Get Started">
+        <app-button
+          variant="secondary"
+          size="md"
+          routerLink="/how-to-play">
+          <span>Interactive Tutorial</span>
+        </app-button>
+        <app-button
+          variant="primary"
+          size="md"
+          routerLink="/game">
+          <span class="inline-flex items-center gap-2">
+            Play Now
+          </span>
+        </app-button>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-3 border-t border-emerald-400/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="flex items-center gap-4">
+          <a routerLink="/about" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            About Kazhudha
+          </a>
+          <a routerLink="/contact" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Contact Us
+          </a>
+          <a routerLink="/privacy" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Privacy Policy
+          </a>
+          <a routerLink="/terms" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Terms &amp; Conditions
+          </a>
+        </div>
+        <span class="w-full text-center inline-block">&copy; 2026 Kazhudha Club</span>
+      </footer>
+
+    </main>
+
+  </div>
+</div>

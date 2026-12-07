@@ -1,7 +1,6 @@
 import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, PLATFORM_ID, Inject, signal, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { BookOpenIconComponent } from '../shared/icon/book-open-icon.component';
 import { GameplayIconComponent } from '../shared/icon/gameplay-icon.component';
 import { HomeProfileMetaComponent } from './components/home-profile-meta/home-profile-meta.component';
 import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
@@ -11,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, GameplayIconComponent, BookOpenIconComponent,
+  imports: [CommonModule, RouterLink, GameplayIconComponent,
             HomeProfileMetaComponent, BottomNavComponent, ButtonComponent ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',

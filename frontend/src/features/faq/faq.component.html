@@ -1,0 +1,169 @@
+<div class="faq-screen min-h-[100dvh] h-full max-h-[100dvh] text-slate-100 flex flex-col justify-between overflow-hidden relative selection:bg-[#e9c349]/30">
+
+  <!-- Background Watermark Playing Cards -->
+  <div class="watermark-card absolute -top-4 -left-6 w-24 h-36 bg-slate-100 rounded-lg -rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-slate-900 font-bold text-base leading-none">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+    <div class="text-center text-2xl text-slate-900">♠</div>
+    <div class="text-slate-900 font-bold text-base leading-none self-end rotate-180">
+      A<br/><span class="text-lg">♠</span>
+    </div>
+  </div>
+
+  <div class="watermark-card absolute -top-4 -right-6 w-24 h-36 bg-slate-100 rounded-lg rotate-25 shadow-2xl flex flex-col justify-between p-2 select-none pointer-events-none">
+    <div class="text-rose-600 font-bold text-base leading-none">
+      Q<br/><span class="text-lg">♦</span>
+    </div>
+    <div class="text-center text-2xl text-rose-600">♦</div>
+    <div class="text-rose-600 font-bold text-base leading-none self-end rotate-180">
+      Q<br/><span class="text-lg">♦</span>
+    </div>
+  </div>
+
+  <!-- Subtle Suit Watermarks -->
+  <div class="absolute top-12 left-1/2 -translate-x-1/2 text-4xl text-emerald-400/10 select-none pointer-events-none">♣</div>
+  <div class="absolute top-32 right-14 text-4xl text-emerald-400/10 select-none pointer-events-none">♥</div>
+  <div class="absolute top-44 left-8 text-3xl text-emerald-400/10 select-none pointer-events-none">♠</div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-2xl mx-auto h-full flex flex-col relative z-10 overflow-hidden px-4 pt-3 pb-4">
+
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between pb-3 border-b border-emerald-400/15 flex-shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button"
+                (click)="goBack()"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                aria-label="Back">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">
+            Frequently Asked Questions
+          </h1>
+          <p class="text-[11px] sm:text-xs text-[#e9c349]/90 font-medium">
+            Quick Answers for Kazhudha Club Players
+          </p>
+        </div>
+      </div>
+
+      <div class="flex-shrink-0">
+        <img src="/assets/kazhudha_club_badge.png"
+             alt="Kazhudha Club"
+             class="h-8 sm:h-9 object-contain select-none pointer-events-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+      </div>
+    </header>
+
+    <!-- Scrollable Body -->
+    <main class="flex-1 overflow-y-auto min-h-0 custom-scrollbar pt-4 pb-0 space-y-4 pr-1">
+
+      <!-- Topic Filter & Expand Toggle Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="FAQ categories" class="flex flex-wrap gap-1.5">
+          @for (cat of categories; track cat.id) {
+            <button type="button"
+                    (click)="selectCategory(cat.id)"
+                    [class.bg-\[\#e9c349\]\/20]="activeCategory() === cat.id"
+                    [class.border-\[\#e9c349\]]="activeCategory() === cat.id"
+                    [class.text-\[\#f5d475\]]="activeCategory() === cat.id"
+                    class="px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-black/30 border border-[#e9c349]/25 text-slate-200 hover:bg-[#e9c349]/15 hover:border-[#e9c349]/60 transition-colors cursor-pointer focus:outline-none">
+              {{ cat.label }}
+            </button>
+          }
+        </nav>
+
+        <button type="button"
+                (click)="toggleAllVisible()"
+                class="text-[11px] font-semibold text-[#e9c349] hover:text-[#f5d475] transition-colors cursor-pointer focus:outline-none">
+          {{ allVisibleOpen() ? 'Collapse All' : 'Expand All' }}
+        </button>
+      </div>
+
+      <!-- Accordion List -->
+      <section class="space-y-2.5" aria-label="FAQ list">
+        @for (item of filteredFaqs(); track item.id) {
+          <article class="faq-card rounded-2xl overflow-hidden transition-colors">
+            <button type="button"
+                    (click)="toggleItem(item.id)"
+                    [attr.aria-expanded]="isOpen(item.id)"
+                    [attr.aria-controls]="'faq-answer-' + item.id"
+                    class="w-full px-4 py-3.5 sm:px-5 flex items-start justify-between gap-3 text-left cursor-pointer focus:outline-none">
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#e9c349]/90">
+                  {{ item.categoryLabel }}
+                </span>
+                <h2 class="text-xs sm:text-sm font-bold text-white leading-snug">
+                  {{ item.question }}
+                </h2>
+              </div>
+
+              <svg class="w-4 h-4 text-[#e9c349] flex-shrink-0 mt-1 transition-transform duration-200"
+                   [class.rotate-180]="isOpen(item.id)"
+                   viewBox="0 0 24 24"
+                   fill="none"
+                   stroke="currentColor"
+                   stroke-width="2.5"
+                   stroke-linecap="round"
+                   stroke-linejoin="round"
+                   aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div [id]="'faq-answer-' + item.id"
+                 [hidden]="!isOpen(item.id)"
+                 class="px-4 pb-4 sm:px-5 pt-0.5 border-t border-emerald-400/10">
+              <p class="text-xs sm:text-sm text-slate-300/95 leading-relaxed pt-2.5">
+                {{ item.answer }}
+              </p>
+            </div>
+          </article>
+        }
+      </section>
+
+      <!-- Call to Action Buttons -->
+      <section class="grid grid-cols-2 items-center justify-center gap-3 pt-1" aria-label="Get Started">
+        <app-button
+          variant="secondary"
+          size="md"
+          routerLink="/guideline">
+          <span>Game Guideline</span>
+        </app-button>
+        <app-button
+          variant="primary"
+          size="md"
+          routerLink="/game">
+          <span class="inline-flex items-center gap-2">
+            Play Now
+          </span>
+        </app-button>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-3 border-t border-emerald-400/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="flex items-center gap-4">
+          <a routerLink="/about" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            About Kazhudha
+          </a>
+          <a routerLink="/contact" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Contact Us
+          </a>
+          <a routerLink="/privacy" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Privacy Policy
+          </a>
+          <a routerLink="/terms" class="text-[#e9c349]/90 hover:text-[#e9c349] transition-colors">
+            Terms &amp; Conditions
+          </a>
+        </div>
+        <span class="w-full text-center inline-block">&copy; 2026 Kazhudha Club</span>
+      </footer>
+
+    </main>
+
+  </div>
+</div>

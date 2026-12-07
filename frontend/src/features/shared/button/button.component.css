@@ -30,7 +30,7 @@
 .btn-primary {
   background: linear-gradient(180deg, #fceabb 0%, #f3cf65 30%, #d4a329 70%, #a87910 100%);
   color: #020617;
-  font-weight: 900;
+  font-weight: 600;
   box-shadow: 0 4px 15px rgba(212, 163, 41, 0.35);
 }
 

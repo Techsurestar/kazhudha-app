@@ -10,7 +10,7 @@ export type CardSuit = 'HEARTS' | 'SPADES' | 'DIAMONDS' | 'CLUBS';
       viewBox="0 0 24 24"
        [attr.fill]="color()"
       stroke="none"
-      [class]=" 'inline-block shrink-0' + size()"
+      [class]="'inline-block shrink-0 ' + size()"
       aria-hidden="true"
     >
       @switch (suit()) {

@@ -30,21 +30,15 @@
         (profileClick)="openProfile()" />
     </section>
 
-    <!-- Main Content Area (Vertically Centered in Screen, Scrollable Internally if Needed) -->
-    <main class="flex-1 flex flex-col items-center justify-center text-center px-4 my-auto min-h-0 py-2 overflow-y-auto no-scrollbar">
+    <!-- Main Content Area (Vertically Centered When Space Permits, Scrollable Safely) -->
+    <main class="flex-1 flex flex-col items-center text-center px-4 min-h-0 py-2 overflow-y-auto no-scrollbar">
+      <div class="w-full my-auto flex flex-col items-center">
       <!-- App Logo with Floating Animation & Glow -->
       <div class="relative py-1 sm:py-2 flex items-center justify-center flex-shrink-0 select-none">
         <img src="assets/app-logo.png"
              alt="Kazhudha Club Logo"
-             class="w-64 h-64 sm:w-36 sm:h-36 object-contain drop-shadow-[0_0_24px_rgba(233,195,73,0.45)] select-none animate-float" />
+             class="w-64 h-64 sm:w-36 sm:h-36 object-contain select-none animate-float" />
       </div>
-
-      <!-- Main Heading & Tagline -->
-      <!-- <div class="space-y-1.5 sm:space-y-2 flex-shrink-0">
-        <h2 class="text-2xl sm:text-3xl font-serif font-black text-[#e9c349] gold-text-glow leading-tight tracking-tight">
-          Welcome to <br/> Kazhudha Club!
-        </h2>
-      </div> -->
 
       <!-- Action Buttons Container -->
       <div class="w-full space-y-2 sm:space-y-2.5 pt-3 sm:pt-4 flex-shrink-0 max-w-[300px] mx-auto">
@@ -55,28 +49,16 @@
         }
 
         @if (authService.isAuthenticated()) {
-          <!-- Play Game Button -->
+          <!-- Play Now Button -->
           <app-button routerLink="/game">
             <gameplay-icon [size]="20" />
-            <span>Play Game</span>
-          </app-button>
-
-          <!-- Game Guideline Button -->
-          <app-button routerLink="/how-to-play">
-            <book-open-icon [size]="20" />
-            <span>Game Guideline</span>
+            <span>Play Now</span>
           </app-button>
         } @else {
           <!-- Play as Guest Button -->
           <app-button routerLink="/game">
             <gameplay-icon [size]="20" />
             <span>Play as Guest</span>
-          </app-button>
-
-          <!-- Game Guideline Button -->
-          <app-button routerLink="/how-to-play">
-            <book-open-icon [size]="20" />
-            <span>Game Guideline</span>
           </app-button>
 
           <!-- Continue with Google Button -->
@@ -99,13 +81,140 @@
         }
       </div>
 
+      <!-- Explore Kazhudha Section -->
+      <section class="w-full mx-auto mt-4 sm:mt-5 flex-shrink-0" aria-label="Explore Kazhudha">
+        <!-- Header with flanking gold lines -->
+        <div class="flex items-center gap-2.5 mb-2.5 px-1">
+          <div class="flex-1 h-[1px] bg-gradient-to-r from-transparent to-[#d4af37]/80"></div>
+          <h3 class="text-sm sm:text-[15px] font-bold text-white tracking-wide whitespace-nowrap drop-shadow-sm">
+            Explore Kazhudha
+          </h3>
+          <div class="flex-1 h-[1px] bg-gradient-to-l from-transparent to-[#d4af37]/80"></div>
+        </div>
+
+        <!-- 2x2 Explore Cards Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- 1. About Kazhudha -->
+          <a routerLink="/about"
+             class="explore-card-featured rounded-2xl px-2.5 py-2.5 flex items-center gap-2 text-left cursor-pointer focus:outline-none no-underline">
+            <svg class="w-9 h-9 flex-shrink-0 drop-shadow-sm" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="personBlue" x1="8" y1="12" x2="16" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#60a5fa"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+                <linearGradient id="personGreen" x1="24" y1="12" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#86efac"/>
+                  <stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+                <linearGradient id="personOrange" x1="15" y1="9" x2="25" y2="33" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fdba74"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <circle cx="11.5" cy="14" r="3.6" fill="url(#personBlue)"/>
+              <path d="M6 26.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5v2H6v-2z" fill="url(#personBlue)"/>
+              <circle cx="28.5" cy="14" r="3.6" fill="url(#personGreen)"/>
+              <path d="M23 26.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5v2H23v-2z" fill="url(#personGreen)"/>
+              <circle cx="20" cy="12.5" r="4.4" fill="url(#personOrange)"/>
+              <path d="M12.5 28.5c0-4 3.2-6.8 7.5-6.8s7.5 2.8 7.5 6.8v2.5h-15v-2.5z" fill="url(#personOrange)"/>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] sm:text-[13px] font-extrabold text-[#1a202c] leading-tight">
+                About Kazhudha
+              </div>
+              <p class="text-[10px] sm:text-[10.5px] text-[#4a5568] leading-snug mt-0.5">
+                Our game and community
+              </p>
+            </div>
+          </a>
+
+          <!-- 2. Game Guidelines -->
+          <a routerLink="/guideline"
+             class="explore-card explore-card-featured rounded-2xl px-2.5 py-2.5 flex items-center gap-2 text-left cursor-pointer focus:outline-none no-underline">
+            <svg class="w-9 h-9 flex-shrink-0 drop-shadow-sm" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="bookCoverGrad" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="6" width="24" height="28" rx="3.5" fill="#1e3a8a"/>
+              <rect x="10" y="5" width="22" height="27" rx="3" fill="url(#bookCoverGrad)" stroke="#93c5fd" stroke-width="0.8"/>
+              <path d="M10 30.5h20.5a1.5 1.5 0 0 1 0 3H11.5a2.5 2.5 0 0 1-2.5-2.5v-.5h1z" fill="#f8fafc"/>
+              <rect x="12" y="33" width="3" height="3" rx="0.5" fill="#dc2626"/>
+              <circle cx="21" cy="18.5" r="6.5" fill="#0f172a"/>
+              <path d="M21 14c-1.8 1.9-3.6 3.3-3.6 4.9a2.1 2.1 0 0 0 3.1 1.8l-.6 1.8h2.2l-.6-1.8a2.1 2.1 0 0 0 3.1-1.8c0-1.6-1.8-3-3.6-4.9z" fill="#facc15"/>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] sm:text-[13px] font-extrabold text-[#1a202c] leading-tight">
+                Game Guideline
+              </div>
+              <p class="text-[10px] sm:text-[10.5px] text-[#4a5568] leading-snug mt-0.5">
+                Learn the basics and start playing
+              </p>
+            </div>
+          </a>
+
+          <!-- 3. FAQ -->
+          <a routerLink="/faq"
+             class="explore-card-featured rounded-2xl px-2.5 py-2.5 flex items-center gap-2 text-left cursor-pointer focus:outline-none no-underline">
+            <svg class="w-9 h-9 flex-shrink-0 drop-shadow-sm" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="faqBlue" x1="6" y1="8" x2="26" y2="25" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#60a5fa"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+                <linearGradient id="faqOrange" x1="18" y1="16" x2="34" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fdba74"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <path d="M7 11.5A4.5 4.5 0 0 1 11.5 7h12A4.5 4.5 0 0 1 28 11.5v7a4.5 4.5 0 0 1-4.5 4.5H15l-4.5 3.5V23A4.5 4.5 0 0 1 7 18.5v-7z" fill="url(#faqBlue)"/>
+              <circle cx="13.5" cy="15" r="1.3" fill="#ffffff"/>
+              <circle cx="17.5" cy="15" r="1.3" fill="#ffffff"/>
+              <circle cx="21.5" cy="15" r="1.3" fill="#ffffff"/>
+              <path d="M18 20a3.5 3.5 0 0 1 3.5-3.5h9A3.5 3.5 0 0 1 34 20v5.5a3.5 3.5 0 0 1-3.5 3.5H29v3l-3.8-3h-3.7A3.5 3.5 0 0 1 18 25.5V20z" fill="url(#faqOrange)"/>
+              <circle cx="23" cy="22.8" r="1" fill="#ffffff"/>
+              <circle cx="26" cy="22.8" r="1" fill="#ffffff"/>
+              <circle cx="29" cy="22.8" r="1" fill="#ffffff"/>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] sm:text-[13px] font-extrabold text-[#1a202c] leading-tight">
+                FAQ
+              </div>
+              <p class="text-[10px] sm:text-[10.5px] text-[#4a5568] leading-snug mt-0.5">
+                Find answers to common questions
+              </p>
+            </div>
+          </a>
+
+          <!-- 4. Contact Us -->
+          <a routerLink="/contact"
+             class="explore-card-featured rounded-2xl px-2.5 py-2.5 flex items-center gap-2 text-left cursor-pointer focus:outline-none no-underline">
+            <svg class="w-6 h-6 ml-2 mr-2 flex-shrink-0" viewBox="2 4 20 16" fill="#d4a329" aria-hidden="true">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] sm:text-[13px] font-extrabold text-[#1a202c] leading-tight">
+                Contact Us
+              </div>
+              <p class="text-[10px] sm:text-[10.5px] text-[#4a5568] leading-snug mt-0.5">
+                Have questions? Reach out to us
+              </p>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
       <!-- Quick Links Section -->
       <section class="quick-links-card w-full mx-auto mt-3.5 sm:mt-4 px-3 py-2.5 rounded-2xl flex-shrink-0"
                aria-label="Quick Links">
         <!-- Header with flanking fading gold lines -->
         <div class="flex items-center gap-2.5 mb-2.5 px-1">
           <div class="flex-1 h-[1px] bg-gradient-to-r from-transparent to-[#d4af37]/75"></div>
-          <h3 class="text-sm font-serif font-bold text-white tracking-wide whitespace-nowrap">
+          <h3 class="text-sm font-bold text-white tracking-wide whitespace-nowrap">
             Quick Links
           </h3>
           <div class="flex-1 h-[1px] bg-gradient-to-l from-transparent to-[#d4af37]/75"></div>
@@ -147,6 +256,7 @@
           </a>
         </nav>
       </section>
+      </div>
     </main>
 
     <!-- Bottom Navigation Bar -->
