@@ -45,11 +45,14 @@ describe('HomeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display "Continue with Google" and "Play as Guest" without "Game Guideline" when user is unauthenticated', () => {
+  it('should display "Continue with Google" and "Play as Guest" without action-button "Game Guideline" when user is unauthenticated', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Continue with Google');
     expect(el.textContent).toContain('Play as Guest');
-    expect(el.textContent).not.toContain('Game Guideline');
+    const actionButtons = Array.from(el.querySelectorAll('button'));
+    expect(
+      actionButtons.find((b) => b.textContent?.includes('Game Guideline'))
+    ).toBeUndefined();
   });
 
   it('should call authService.signInWithGoogle when Google button is clicked', async () => {
@@ -68,8 +71,7 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Play Game');
-    expect(el.textContent).not.toContain('Game Guideline');
+    expect(el.textContent).toContain('Play Now');
     expect(el.textContent).not.toContain('Sign Out');
     expect(el.textContent).not.toContain('Continue with Google');
   });
@@ -101,28 +103,24 @@ describe('HomeComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/profile']);
   });
 
-  it('should render Quick Links section below the action buttons with 3 items', () => {
+  it('should render Quick Links strip below Explore Kazhudha with Feedback, Terms & Conditions, and Privacy Policy', () => {
     const el = fixture.nativeElement as HTMLElement;
     const quickLinks = el.querySelector('section[aria-label="Quick Links"]');
     expect(quickLinks).not.toBeNull();
-    expect(quickLinks?.textContent).toContain('Quick Links');
-    expect(quickLinks?.textContent).toContain('Privacy');
-    expect(quickLinks?.textContent).toContain('Policy');
-    expect(quickLinks?.textContent).toContain('Terms &');
-    expect(quickLinks?.textContent).toContain('Conditions');
-    expect(quickLinks?.textContent).toContain('Contact');
-    expect(quickLinks?.textContent).toContain('Us');
+    expect(quickLinks?.textContent).toContain('Feedback');
+    expect(quickLinks?.textContent).toContain('Terms & Conditions');
+    expect(quickLinks?.textContent).toContain('Privacy Policy');
     expect(quickLinks?.textContent).not.toContain('About Us');
 
-    const privacyLink = quickLinks?.querySelector('a[href="/privacy"]');
+    const feedbackLink = quickLinks?.querySelector('a[href="/feedback"]');
     const termsLink = quickLinks?.querySelector('a[href="/terms"]');
-    const contactLink = quickLinks?.querySelector('a[href="/contact"]');
-    expect(privacyLink).not.toBeNull();
+    const privacyLink = quickLinks?.querySelector('a[href="/privacy"]');
+    expect(feedbackLink).not.toBeNull();
     expect(termsLink).not.toBeNull();
-    expect(contactLink).not.toBeNull();
+    expect(privacyLink).not.toBeNull();
   });
 
-  it('should render Explore Kazhudha section above Quick Links with all 4 cards', () => {
+  it('should render Explore Kazhudha section above Quick Links with navigation cards', () => {
     const el = fixture.nativeElement as HTMLElement;
     const explore = el.querySelector('section[aria-label="Explore Kazhudha"]');
     const quickLinks = el.querySelector('section[aria-label="Quick Links"]');
@@ -134,22 +132,16 @@ describe('HomeComponent', () => {
     expect(positionMask & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     expect(explore?.textContent).toContain('Explore Kazhudha');
-    expect(explore?.textContent).toContain('How to Play');
-    expect(explore?.textContent).toContain('Learn the basics and start playing');
-    expect(explore?.textContent).toContain('Game Rules');
-    expect(explore?.textContent).toContain('Know the rules and scoring');
     expect(explore?.textContent).toContain('About Kazhudha');
-    expect(explore?.textContent).toContain('Our game and community');
+    expect(explore?.textContent).toContain('Game Guideline');
+    expect(explore?.textContent).toContain('Game Rules');
     expect(explore?.textContent).toContain('FAQ');
-    expect(explore?.textContent).toContain('Find answers to common questions');
+    expect(explore?.textContent).toContain('Contact Us');
 
-    const howToPlayLink = explore?.querySelector('a[href="/how-to-play"]');
-    const guidelineLink = explore?.querySelector('a[href="/guideline"]');
-    const aboutLink = explore?.querySelector('a[href="/about"]');
-    const faqLink = explore?.querySelector('a[href="/faq"]');
-    expect(howToPlayLink).not.toBeNull();
-    expect(guidelineLink).not.toBeNull();
-    expect(aboutLink).not.toBeNull();
-    expect(faqLink).not.toBeNull();
+    expect(explore?.querySelector('a[href="/about"]')).not.toBeNull();
+    expect(explore?.querySelector('a[href="/how-to-play"]')).not.toBeNull();
+    expect(explore?.querySelector('a[href="/guideline"]')).not.toBeNull();
+    expect(explore?.querySelector('a[href="/faq"]')).not.toBeNull();
+    expect(explore?.querySelector('a[href="/contact"]')).not.toBeNull();
   });
 });
