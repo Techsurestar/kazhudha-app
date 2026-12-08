@@ -1,0 +1,26 @@
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/index.csr.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/about
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/contact
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/faq
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/guideline
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/privacy
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/terms
+  Cache-Control: no-cache, no-store, must-revalidate
