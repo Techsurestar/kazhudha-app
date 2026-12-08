@@ -1,7 +1,22 @@
-<div class="felt-texture h-full max-h-[100dvh] text-slate-100 flex flex-col justify-between selection:bg-[#e9c349]/30 overflow-hidden relative">
+<div class="felt-texture h-full max-h-[100dvh] text-slate-100 flex flex-col justify-between selection:bg-[#e9c349]/30 overflow-hidden relative"
+     [attr.aria-busy]="isPageLoading() ? 'true' : null">
+
+  @if (isPageLoading()) {
+    <div class="absolute inset-0 z-30 flex items-center justify-center bg-[#053919]/90 backdrop-blur-sm"
+         data-testid="home-loading-spinner">
+      <app-spinner
+        size="lg"
+        variant="primary"
+        text="Loading..."
+        ariaLabel="Loading home page content" />
+    </div>
+  }
 
   <!-- Outer Centering Container (Mobile App Frame on Desktop, Full Viewport on Mobile) -->
-  <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden">
+  <div class="w-full max-w-md mx-auto h-full flex flex-col justify-between relative z-10 overflow-hidden transition-opacity duration-300"
+       [class.opacity-0]="isPageLoading()"
+       [class.pointer-events-none]="isPageLoading()"
+       [attr.aria-hidden]="isPageLoading() ? 'true' : null">
 
     <!-- Top Header Bar -->
     <!-- <header class="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
@@ -27,6 +42,7 @@
         [avatarUrl]="authService.avatarUrl()"
         [badgeText]="authService.isAuthenticated() ? 'Online' : 'Guest Mode'"
         [subtitle]="authService.isAuthenticated() ? 'Logged in via Google' : 'You\'re playing as a guest'"
+        (loadingChange)="onProfileLoadingChange($event)"
         (profileClick)="openProfile()" />
     </section>
 

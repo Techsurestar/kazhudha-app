@@ -20,6 +20,10 @@ export class HomeProfileMetaComponent implements OnInit {
   readonly profileUsername = signal<string>('');
   readonly profileAvatarUrl = signal<string>('');
   readonly profileXp = signal<number>(0);
+  readonly isLoading = signal<boolean>(false);
+
+  /** Emitted when profile loading starts or completes */
+  readonly loadingChange = output<boolean>();
 
   /** Tracks the user ID whose profile has already been fetched to prevent duplicate/looping requests */
   private lastFetchedUserId: string | null = null;
@@ -222,6 +226,8 @@ export class HomeProfileMetaComponent implements OnInit {
     if (!user || !client) return;
 
     this.lastFetchedUserId = user.id ?? null;
+    this.isLoading.set(true);
+    this.loadingChange.emit(true);
 
     try {
       const { data, error } = await client
@@ -256,6 +262,9 @@ export class HomeProfileMetaComponent implements OnInit {
       }
     } catch (err) {
       console.warn('HomeProfileMetaComponent: Error fetching profile from Supabase', err);
+    } finally {
+      this.isLoading.set(false);
+      this.loadingChange.emit(false);
     }
   }
 

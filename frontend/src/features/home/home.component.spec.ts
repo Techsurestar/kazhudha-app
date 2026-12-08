@@ -12,6 +12,7 @@ describe('HomeComponent', () => {
     displayName: any;
     avatarUrl: any;
     currentUser: any;
+    isLoading: any;
     client?: any;
     signInWithGoogle: any;
     signOut: any;
@@ -23,6 +24,7 @@ describe('HomeComponent', () => {
       displayName: signal('Guest Player'),
       avatarUrl: signal('/avatar/guest_avatar.webp'),
       currentUser: signal(null),
+      isLoading: signal(false),
       client: null,
       signInWithGoogle: vi.fn().mockResolvedValue(undefined),
       signOut: vi.fn().mockResolvedValue(undefined),
@@ -143,5 +145,35 @@ describe('HomeComponent', () => {
     expect(explore?.querySelector('a[href="/guideline"]')).not.toBeNull();
     expect(explore?.querySelector('a[href="/faq"]')).not.toBeNull();
     expect(explore?.querySelector('a[href="/contact"]')).not.toBeNull();
+  });
+
+  it('should display spinner overlay until auth loading finishes', () => {
+    mockAuthService.isLoading.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="home-loading-spinner"]')).not.toBeNull();
+    expect(el.querySelector('app-spinner')).not.toBeNull();
+
+    mockAuthService.isLoading.set(false);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="home-loading-spinner"]')).toBeNull();
+    expect(el.querySelector('app-spinner')).toBeNull();
+  });
+
+  it('should display spinner while profile data is loading and hide once ready', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-spinner')).toBeNull();
+
+    component.onProfileLoadingChange(true);
+    fixture.detectChanges();
+
+    expect(el.querySelector('app-spinner')).not.toBeNull();
+
+    component.onProfileLoadingChange(false);
+    fixture.detectChanges();
+
+    expect(el.querySelector('app-spinner')).toBeNull();
   });
 });

@@ -1,38 +1,63 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, PLATFORM_ID, Inject, signal, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnInit, OnDestroy, ChangeDetectionStrategy, PLATFORM_ID, Inject, signal, computed, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { GameplayIconComponent } from '../shared/icon/gameplay-icon.component';
 import { HomeProfileMetaComponent } from './components/home-profile-meta/home-profile-meta.component';
 import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
 import { ButtonComponent } from '../shared/button/button.component';
+import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, RouterLink, GameplayIconComponent,
-            HomeProfileMetaComponent, BottomNavComponent, ButtonComponent ],
+            HomeProfileMetaComponent, BottomNavComponent, ButtonComponent, SpinnerComponent ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeComponent implements AfterViewInit, OnDestroy {
+export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('heroCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
   readonly isSigningIn = signal<boolean>(false);
   readonly signInError = signal<string | null>(null);
+  readonly isProfileLoading = signal<boolean>(false);
+  private readonly forceReady = signal<boolean>(false);
 
   readonly authService = inject(AuthService);
+
+  readonly isAuthLoading = computed<boolean>(() => {
+    const auth = this.authService as unknown as { isLoading?: () => boolean };
+    return typeof auth.isLoading === 'function' ? auth.isLoading() : false;
+  });
+
+  readonly isPageLoading = computed<boolean>(
+    () => !this.forceReady() && (this.isAuthLoading() || this.isProfileLoading())
+  );
 
   private gl: WebGLRenderingContext | null = null;
   private animationFrameId: number | null = null;
   private resizeListener: (() => void) | null = null;
   private observer: IntersectionObserver | null = null;
+  private loadingTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private router: Router
   ) {}
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId) && this.isPageLoading()) {
+      this.loadingTimeoutId = setTimeout(() => {
+        this.forceReady.set(true);
+      }, 5000);
+    }
+  }
+
+  onProfileLoadingChange(loading: boolean): void {
+    this.isProfileLoading.set(loading);
+  }
 
   openProfile(): void {
     if (this.authService.isAuthenticated()) {
@@ -83,6 +108,10 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       }
       if (this.observer) {
         this.observer.disconnect();
+      }
+      if (this.loadingTimeoutId) {
+        clearTimeout(this.loadingTimeoutId);
+        this.loadingTimeoutId = null;
       }
     }
   }
