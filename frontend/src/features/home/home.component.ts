@@ -6,13 +6,14 @@ import { HomeProfileMetaComponent } from './components/home-profile-meta/home-pr
 import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
 import { ButtonComponent } from '../shared/button/button.component';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
+import { GoogleSignInButtonComponent } from '../shared/google-sign-in-button/google-sign-in-button.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, RouterLink, GameplayIconComponent,
-            HomeProfileMetaComponent, BottomNavComponent, ButtonComponent, SpinnerComponent ],
+            HomeProfileMetaComponent, BottomNavComponent, ButtonComponent, SpinnerComponent, GoogleSignInButtonComponent ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

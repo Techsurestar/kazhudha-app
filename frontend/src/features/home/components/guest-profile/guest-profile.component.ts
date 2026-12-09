@@ -5,6 +5,7 @@ import { HomeProfileMetaComponent } from '../home-profile-meta/home-profile-meta
 import { GameplayIconComponent } from '../../../shared/icon/gameplay-icon.component';
 import { BottomNavComponent } from '../../../shared/bottom-nav/bottom-nav.component';
 import { ButtonComponent } from '../../../shared/button/button.component';
+import { GoogleSignInButtonComponent } from '../../../shared/google-sign-in-button/google-sign-in-button.component';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
@@ -15,7 +16,8 @@ import { AuthService } from '../../../../core/services/auth.service';
     HomeProfileMetaComponent,
     GameplayIconComponent,
     BottomNavComponent,
-    ButtonComponent
+    ButtonComponent,
+    GoogleSignInButtonComponent
   ],
   templateUrl: './guest-profile.component.html',
   styleUrls: ['./guest-profile.component.css'],
@@ -93,6 +95,13 @@ export class GuestProfileComponent {
     this.maybeLater.emit();
     if (!this.isModal()) {
       this.router.navigate(['/']);
+    }
+  }
+
+  onGoogleSignedIn(): void {
+    this.continueWithGoogle.emit();
+    if (!this.isModal()) {
+      this.router.navigate(['/profile']);
     }
   }
 

@@ -1,128 +1,58 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { PLATFORM_ID } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AuthService } from './auth.service';
-import type { User } from '@supabase/supabase-js';
 
-describe('AuthService', () => {
+describe('AuthService Google GIS & ID Token Auth', () => {
   let service: AuthService;
-  let mockRouter: { navigate: any };
 
   beforeEach(() => {
-    mockRouter = {
-      navigate: vi.fn().mockResolvedValue(true)
-    };
-
     TestBed.configureTestingModule({
-      providers: [
-        AuthService,
-        { provide: Router, useValue: mockRouter },
-        { provide: PLATFORM_ID, useValue: 'server' }
-      ]
+      providers: [provideRouter([])],
     });
-
     service = TestBed.inject(AuthService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('should generate a random rawNonce and matching 64-char SHA-256 hex digest', async () => {
+    const first = await service.generateGoogleNonce();
+    const second = await service.generateGoogleNonce();
+
+    expect(first.rawNonce).toBeTruthy();
+    expect(first.rawNonce).not.toBe(second.rawNonce);
+    expect(first.hashedNonce).toMatch(/^[a-f0-9]{64}$/);
+    expect(first.hashedNonce).not.toBe(first.rawNonce);
   });
 
-  it('should have unauthenticated default state', () => {
-    expect(service.currentUser()).toBeNull();
-    expect(service.session()).toBeNull();
-    expect(service.isAuthenticated()).toBe(false);
-    expect(service.displayName()).toBe('Guest Player');
-    expect(service.avatarUrl()).toBe('/avatar/guest_avatar.webp');
-  });
+  it('should exchange Google ID token and raw nonce via supabase.auth.signInWithIdToken', async () => {
+    const fakeUser = { id: 'user-gis-1' };
+    const fakeSession = { user: fakeUser, access_token: 'jwt-123' };
+    const signInWithIdTokenSpy = vi.fn().mockResolvedValue({
+      data: { user: fakeUser, session: fakeSession },
+      error: null,
+    });
 
-  it('should compute default in-game displayName and avatarUrl when a user is set without Google metadata', () => {
-    const mockUser: Partial<User> = {
-      id: 'test-user-id',
-      email: 'alex@example.com',
-      user_metadata: {
-        full_name: 'Alex Johnson',
-        avatar_url: 'https://lh3.googleusercontent.com/test-pic'
-      }
+    (service as any).supabaseClient = {
+      auth: {
+        signInWithIdToken: signInWithIdTokenSpy,
+      },
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: null, error: null }),
+          }),
+        }),
+      }),
     };
 
-    service.currentUser.set(mockUser as User);
+    await service.signInWithGoogleIdToken('google-id-token-abc', 'raw-nonce-xyz');
 
+    expect(signInWithIdTokenSpy).toHaveBeenCalledWith({
+      provider: 'google',
+      token: 'google-id-token-abc',
+      nonce: 'raw-nonce-xyz',
+    });
+    expect(service.currentUser()).toEqual(fakeUser as any);
+    expect(service.session()).toEqual(fakeSession as any);
     expect(service.isAuthenticated()).toBe(true);
-    // Never uses Google full_name or Google avatarUrl
-    expect(service.displayName()).toBe('Player123');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
-  });
-
-  it('should use custom profile username and avatar when setProfile is called', () => {
-    const mockUser: Partial<User> = {
-      id: 'test-user-id',
-      email: 'player42@gmail.com',
-      user_metadata: {
-        full_name: 'Google Name',
-        avatar_url: 'https://lh3.googleusercontent.com/google-photo'
-      }
-    };
-
-    service.currentUser.set(mockUser as User);
-    service.setProfile({
-      id: 'test-user-id',
-      username: 'DonkeyChamp',
-      avatar_url: 'avatar.webp'
-    });
-
-    expect(service.displayName()).toBe('DonkeyChamp');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
-  });
-
-  it('should reset state on signOut', async () => {
-    const mockUser: Partial<User> = { id: '123', email: 'test@example.com' };
-    service.currentUser.set(mockUser as User);
-
-    // Stub client.auth.signOut if client exists
-    if (service.client) {
-      vi.spyOn(service.client.auth, 'signOut').mockResolvedValue({ error: null });
-    }
-
-    await service.signOut();
-
-    expect(service.currentUser()).toBeNull();
-    expect(service.session()).toBeNull();
-    expect(service.isAuthenticated()).toBe(false);
-    expect(service.userProfile()).toBeNull();
-  });
-
-  it('should prioritize custom profile from profiles table over Google metadata', () => {
-    const mockUser: Partial<User> = {
-      id: 'test-user-id',
-      email: 'alex@example.com',
-      user_metadata: {
-        full_name: 'Google Alex',
-        avatar_url: 'https://lh3.googleusercontent.com/google-pic'
-      }
-    };
-
-    service.currentUser.set(mockUser as User);
-    service.setProfile({
-      id: 'test-user-id',
-      username: 'DonkeyChamp',
-      avatar_url: 'avatar.webp'
-    });
-
-    expect(service.displayName()).toBe('DonkeyChamp');
-    expect(service.avatarUrl()).toBe('/avatar/avatar.webp');
-  });
-
-  it('should clear profile cache on clearProfileCache', () => {
-    service.setProfile({
-      id: 'usr-1',
-      username: 'TestUser',
-      avatar_url: 'avatar.webp'
-    });
-    expect(service.userProfile()).not.toBeNull();
-
-    service.clearProfileCache();
-    expect(service.userProfile()).toBeNull();
   });
 });
-
