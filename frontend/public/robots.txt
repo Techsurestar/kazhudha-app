@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /profile
+Disallow: /edit-avatar
+Disallow: /edit-player-name
+Disallow: /guest-profile
+Disallow: /feedback-received
+Disallow: /match-abandoned
+
+Sitemap: https://kazhudhaclub.com/sitemap.xml
