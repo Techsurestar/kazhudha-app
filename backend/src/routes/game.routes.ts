@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { GameController } from '../controllers/game.controller.js';
+import type { GameCommandExecutor } from '../controllers/game.controller.js';
 import {
   createAuthMiddleware,
   type AuthRequest,
 } from '../middleware/auth.middleware.js';
 
 export function createGameRoutes(
-  gameController: GameController,
+  gameController: GameCommandExecutor,
   authMiddleware = createAuthMiddleware()
 ): Router {
   const router = Router();

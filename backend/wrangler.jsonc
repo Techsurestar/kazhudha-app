@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kazhudha-backend",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GAME_SESSION",
+        "class_name": "GameSessionDurableObject"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GameSessionDurableObject"]
+    }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://ishkzwbedjcwbkctpgjx.supabase.co"
+  }
+}

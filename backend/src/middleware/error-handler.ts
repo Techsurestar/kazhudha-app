@@ -10,7 +10,10 @@ export function errorHandler(
   if (
     err instanceof InvalidMoveException ||
     err instanceof BusinessException ||
-    err instanceof SessionNotFoundException
+    err instanceof SessionNotFoundException ||
+    err?.name === 'InvalidMoveException' ||
+    err?.name === 'BusinessException' ||
+    err?.name === 'SessionNotFoundException'
   ) {
     res.status(400).json({ error: err.message });
     return;

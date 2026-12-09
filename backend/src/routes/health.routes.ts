@@ -15,10 +15,14 @@ export function createHealthRoutes(): Router {
   const router = Router();
 
   const handleHealth = (_req: Request, res: Response) => {
+    const uptime =
+      typeof process !== 'undefined' && typeof process.uptime === 'function'
+        ? Math.floor(process.uptime())
+        : 0;
     const payload: HealthCheckResponse = {
       status: 'ok',
       timestamp: new Date().toISOString(),
-      uptime: Math.floor(process.uptime()),
+      uptime,
       service: 'kazhudha-backend',
     };
 

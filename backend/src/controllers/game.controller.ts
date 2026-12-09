@@ -22,6 +22,7 @@ import {
 import {
   GameSession,
   GameSessionManager,
+  type GameSessionStore,
   type UserSessionMetadata,
 } from '../services/session-manager.js';
 import { MatchPersistenceService } from '../services/match-persistence.service.js';
@@ -34,18 +35,27 @@ function cardToString(card: Card): string {
   return `${card.rank} of ${card.suit}`;
 }
 
-export class GameController {
+export interface GameCommandExecutor {
+  startGame(
+    sessionId?: string,
+    userMetadata?: UserSessionMetadata
+  ): Promise<GameViewDTO>;
+  playCard(sessionId: string, request: PlayRequest): Promise<GameViewDTO>;
+  abandonGame(sessionId: string): Promise<{ success: boolean; message: string }>;
+}
+
+export class GameController implements GameCommandExecutor {
   private readonly dealerService: DealerService;
   private readonly gameRuleEngine: GameRuleEngine;
   private readonly botService: BotService;
-  private readonly sessionManager: GameSessionManager;
+  private readonly sessionManager: GameSessionStore;
   private readonly persistenceService: MatchPersistenceService;
 
   constructor(
     dealerService?: DealerService,
     gameRuleEngine?: GameRuleEngine,
     botService?: BotService,
-    sessionManager?: GameSessionManager,
+    sessionManager?: GameSessionStore,
     persistenceService?: MatchPersistenceService
   ) {
     this.dealerService = dealerService ?? new DealerService();
@@ -77,6 +87,7 @@ export class GameController {
       session.resetForNextHand(this.dealerService);
       const executionEvents: GameEvent[] = [];
       this.runBotTurnsIfApplicable(session, executionEvents);
+      this.sessionManager.updateSession(sessionId, session);
       return this.mapToView(session, executionEvents);
     }
 
@@ -103,6 +114,7 @@ export class GameController {
 
     const executionEvents: GameEvent[] = [];
     this.runBotTurnsIfApplicable(session, executionEvents);
+    this.sessionManager.updateSession(sessionId, session);
     return this.mapToView(session, executionEvents);
   }
 
@@ -155,9 +167,8 @@ export class GameController {
         if (session.isTournamentOver()) {
           await this.persistenceService.completeMatch(session);
         }
-      } else {
-        this.sessionManager.updateSession(sessionId, session);
       }
+      this.sessionManager.updateSession(sessionId, session);
     } catch (e: any) {
       throw new InvalidMoveException(e.message);
     }
@@ -168,11 +179,17 @@ export class GameController {
   public async abandonGame(
     sessionId: string
   ): Promise<{ success: boolean; message: string }> {
-    const session = this.sessionManager.getSession(sessionId);
-    if (!session) {
-      return { success: false, message: 'Session not found' };
+    let session: GameSession;
+    try {
+      session = this.sessionManager.getSession(sessionId);
+    } catch (e) {
+      if (e instanceof SessionNotFoundException) {
+        return { success: false, message: 'Session not found' };
+      }
+      throw e;
     }
     await this.persistenceService.abandonMatch(session);
+    this.sessionManager.terminateSession(sessionId);
     return { success: true, message: 'Match abandoned successfully' };
   }
 

@@ -1,5 +1,5 @@
 import type { Card, Suit } from './card.js';
-import type { Player } from './player.js';
+import { Player, type PlayerSnapshot } from './player.js';
 
 export interface PlayedCard {
   playerId: string;
@@ -11,6 +11,15 @@ export interface GameEvent {
   playerId: string;
   card: Card | null;
   description: string;
+}
+
+export interface GameStateSnapshot {
+  players: PlayerSnapshot[];
+  tablePile: PlayedCard[];
+  playerSuitVoids: Record<string, Suit[]>;
+  escapedPlayerIds: string[];
+  currentTurnPlayerId: string | null;
+  activeRoundSuit: Suit | null;
 }
 
 export class GameState {
@@ -82,5 +91,54 @@ export class GameState {
 
   public clearEscapedPlayerIds(): void {
     this.escapedPlayerIds.length = 0;
+  }
+
+  public toSnapshot(): GameStateSnapshot {
+    const suitVoids: Record<string, Suit[]> = {};
+    for (const [playerId, suits] of this.playerSuitVoids.entries()) {
+      suitVoids[playerId] = Array.from(suits);
+    }
+
+    return {
+      players: this.players.map((p) => p.toSnapshot()),
+      tablePile: this.tablePile.map((pc) => ({
+        playerId: pc.playerId,
+        card: { ...pc.card },
+      })),
+      playerSuitVoids: suitVoids,
+      escapedPlayerIds: [...this.escapedPlayerIds],
+      currentTurnPlayerId: this.currentTurnPlayerId,
+      activeRoundSuit: this.activeRoundSuit,
+    };
+  }
+
+  public static fromSnapshot(snapshot: GameStateSnapshot): GameState {
+    const players = snapshot.players.map((p) => Player.fromSnapshot(p));
+    const state = new GameState(players);
+
+    for (const pc of snapshot.tablePile ?? []) {
+      state.addToTablePile({
+        playerId: pc.playerId,
+        card: { ...pc.card },
+      });
+    }
+
+    for (const [playerId, suits] of Object.entries(snapshot.playerSuitVoids ?? {})) {
+      const targetSet = state.playerSuitVoids.get(playerId) ?? new Set<Suit>();
+      targetSet.clear();
+      for (const suit of suits ?? []) {
+        targetSet.add(suit);
+      }
+      state.playerSuitVoids.set(playerId, targetSet);
+    }
+
+    for (const escapedId of snapshot.escapedPlayerIds ?? []) {
+      state.escapedPlayerIds.push(escapedId);
+    }
+
+    state.setCurrentTurnPlayerId(snapshot.currentTurnPlayerId ?? null);
+    state.setActiveRoundSuit(snapshot.activeRoundSuit ?? null);
+
+    return state;
   }
 }

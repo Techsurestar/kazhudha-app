@@ -1,4 +1,4 @@
-import type { Card, HandResult } from '@kazhudha/shared';
+import type { Card, GameStateSnapshot, HandResult } from '@kazhudha/shared';
 import {
   GameState,
   Player,
@@ -12,6 +12,34 @@ export interface UserSessionMetadata {
   userId?: string;
   displayName?: string;
   avatarUrl?: string;
+}
+
+export interface GameSessionSnapshot {
+  gameId: string;
+  gameState: GameStateSnapshot;
+  discardedHistory: Card[];
+  hands: HandResult[];
+  lastAccessedTime: number;
+  matchId: string | null;
+  participantMap: Record<string, string>;
+  userMetadata?: UserSessionMetadata;
+  startingPlayerId: string | null;
+  handStartTime: number;
+  currentHandVettuCount: number;
+  currentHandVettusPerformed: Record<string, number>;
+  currentHandVettusReceived: Record<string, number>;
+}
+
+export interface GameSessionStore {
+  createSession(
+    gameId: string,
+    state: GameState,
+    players: readonly Player[]
+  ): GameSession;
+  getSession(gameId: string): GameSession;
+  hasSession(gameId: string): boolean;
+  updateSession(gameId: string, session: GameSession): void;
+  terminateSession(gameId: string): void;
 }
 
 export class GameSession {
@@ -150,9 +178,74 @@ export class GameSession {
     this.resetHandStats();
     this.lastAccessedTime = Date.now();
   }
+
+  public toSnapshot(): GameSessionSnapshot {
+    const participantMap: Record<string, string> = {};
+    for (const [playerId, participantId] of this.participantMap.entries()) {
+      participantMap[playerId] = participantId;
+    }
+
+    return {
+      gameId: this.gameId,
+      gameState: this.gameState.toSnapshot(),
+      discardedHistory: this.discardedHistory.map((card) => ({ ...card })),
+      hands: this.hands.map((hand) => ({
+        ...hand,
+        scores: { ...hand.scores },
+      })),
+      lastAccessedTime: this.lastAccessedTime,
+      matchId: this.matchId,
+      participantMap,
+      userMetadata: this.userMetadata ? { ...this.userMetadata } : undefined,
+      startingPlayerId: this.startingPlayerId,
+      handStartTime: this.handStartTime,
+      currentHandVettuCount: this.currentHandVettuCount,
+      currentHandVettusPerformed: { ...this.currentHandVettusPerformed },
+      currentHandVettusReceived: { ...this.currentHandVettusReceived },
+    };
+  }
+
+  public static fromSnapshot(snapshot: GameSessionSnapshot): GameSession {
+    const gameState = GameState.fromSnapshot(snapshot.gameState);
+    const session = new GameSession(
+      snapshot.gameId,
+      gameState,
+      gameState.getPlayers()
+    );
+
+    for (const card of snapshot.discardedHistory ?? []) {
+      session.discardedHistory.push({ ...card });
+    }
+    for (const hand of snapshot.hands ?? []) {
+      session.hands.push({
+        ...hand,
+        scores: { ...hand.scores },
+      });
+    }
+
+    session.lastAccessedTime = snapshot.lastAccessedTime ?? Date.now();
+    session.matchId = snapshot.matchId ?? null;
+    session.participantMap = new Map(
+      Object.entries(snapshot.participantMap ?? {})
+    );
+    session.userMetadata = snapshot.userMetadata
+      ? { ...snapshot.userMetadata }
+      : undefined;
+    session.startingPlayerId = snapshot.startingPlayerId ?? null;
+    session.handStartTime = snapshot.handStartTime ?? Date.now();
+    session.currentHandVettuCount = snapshot.currentHandVettuCount ?? 0;
+    session.currentHandVettusPerformed = {
+      ...(snapshot.currentHandVettusPerformed ?? {}),
+    };
+    session.currentHandVettusReceived = {
+      ...(snapshot.currentHandVettusReceived ?? {}),
+    };
+
+    return session;
+  }
 }
 
-export class GameSessionManager {
+export class GameSessionManager implements GameSessionStore {
   private readonly sessionMap = new Map<string, GameSession>();
   private cleanupInterval: NodeJS.Timeout | null = null;
 

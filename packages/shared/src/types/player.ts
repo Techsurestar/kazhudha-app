@@ -1,6 +1,14 @@
 import type { Card } from './card.js';
 import { findCardIndex } from './card.js';
 
+export interface PlayerSnapshot {
+  id: string;
+  name: string;
+  hand: Card[];
+  isBot: boolean;
+  hasGottenAway: boolean;
+}
+
 export class Player {
   public readonly id: string;
   public readonly name: string;
@@ -66,5 +74,24 @@ export class Player {
 
   public clearHand(): void {
     this._hand = [];
+  }
+
+  public toSnapshot(): PlayerSnapshot {
+    return {
+      id: this.id,
+      name: this.name,
+      hand: this._hand.map((card) => ({ ...card })),
+      isBot: this.isBot,
+      hasGottenAway: this._hasGottenAway,
+    };
+  }
+
+  public static fromSnapshot(snapshot: PlayerSnapshot): Player {
+    const player = new Player(snapshot.id, snapshot.name, Boolean(snapshot.isBot));
+    if (Array.isArray(snapshot.hand) && snapshot.hand.length > 0) {
+      player.addCards(snapshot.hand.map((card) => ({ ...card })));
+    }
+    player.setHasGottenAway(Boolean(snapshot.hasGottenAway));
+    return player;
   }
 }
