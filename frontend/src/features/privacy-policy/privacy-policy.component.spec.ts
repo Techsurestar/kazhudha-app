@@ -51,7 +51,7 @@ describe('PrivacyPolicyComponent', () => {
 
     expect(el.textContent).toContain('Google AdSense');
     expect(el.querySelector('a[href="https://www.google.com/settings/ads"]')).not.toBeNull();
-    expect(el.textContent).toContain('support@kazhudha.club');
+    expect(el.textContent).toContain('support@kazhudhaclub.com');
   });
 
   it('should set SEO page title and meta description on init', () => {

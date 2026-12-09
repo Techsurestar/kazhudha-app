@@ -214,7 +214,7 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
     number: '13',
     title: 'Contact Us',
     paragraphs: [
-      'If you have questions or concerns about these Terms and Conditions, please reach out via the in-app Share Feedback page or email support@kazhudha.club.',
+      'If you have questions or concerns about these Terms and Conditions, please reach out via the in-app Share Feedback page or email support@kazhudhaclub.com.',
     ],
   },
 ];

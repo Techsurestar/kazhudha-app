@@ -232,7 +232,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     number: '11',
     title: 'Contact Us',
     paragraphs: [
-      'If you have questions about this Privacy Policy or want to request account or data deletion, please reach out via the in-app Share Feedback page or email support@kazhudha.club.',
+      'If you have questions about this Privacy Policy or want to request account or data deletion, please reach out via the in-app Share Feedback page or email support@kazhudhaclub.com.',
     ],
   },
 ];

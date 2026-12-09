@@ -59,4 +59,15 @@ describe('AdBannerComponent', () => {
     expect(ins?.getAttribute('data-ad-slot')).toBe('1234567890');
     expect(ins?.getAttribute('data-ad-client')).toBe('ca-pub-9999999999999999');
   });
+
+  it('should hide placeholder text and badge when hideWhenEmpty is true without an active slot', () => {
+    fixture.componentRef.setInput('hideWhenEmpty', true);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('aside')).not.toBeNull();
+    expect(el.textContent).not.toContain('Mobile Banner Slot');
+    expect(el.textContent).not.toContain('Reserved Ad Placement');
+    expect(el.textContent).not.toContain('ADVERTISEMENT');
+  });
 });

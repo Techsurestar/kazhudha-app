@@ -26,6 +26,9 @@ export class AdBannerComponent {
   /** When true, renders a clean mockup placeholder instead of trying to load external ad scripts */
   readonly isTestMode = input<boolean>(true);
 
+  /** When true and no adSlotId is active, hides placeholder labels while keeping reserved height */
+  readonly hideWhenEmpty = input<boolean>(false);
+
   /** Label displayed above the ad banner */
   readonly label = input<string>('ADVERTISEMENT');
 

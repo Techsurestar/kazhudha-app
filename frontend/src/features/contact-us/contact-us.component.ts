@@ -15,7 +15,7 @@ export interface ContactTopic {
   description: string;
 }
 
-export const SUPPORT_EMAIL = 'support@kazhudha.club';
+export const SUPPORT_EMAIL = 'support@kazhudhaclub.com';
 
 export const CONTACT_TOPICS: readonly ContactTopic[] = [
   {

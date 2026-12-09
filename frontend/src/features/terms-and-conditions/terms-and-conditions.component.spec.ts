@@ -50,7 +50,7 @@ describe('TermsAndConditionsComponent', () => {
     }
 
     expect(el.textContent).toContain('not a gambling platform');
-    expect(el.textContent).toContain('support@kazhudha.club');
+    expect(el.textContent).toContain('support@kazhudhaclub.com');
   });
 
   it('should set SEO page title and meta description on init', () => {
