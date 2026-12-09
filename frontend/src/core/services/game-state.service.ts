@@ -1,7 +1,7 @@
 import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, tap, catchError, shareReplay } from 'rxjs';
+import { Observable, of, tap, catchError, shareReplay, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { GameController } from '../engine/index.js';
@@ -46,6 +46,7 @@ export class GameStateService {
 
   private readonly controller = new GameController();
   private readonly apiUrl = environment.apiUrl || 'http://localhost:8080/api/game';
+  private readonly sessionModes = new Map<string, 'backend' | 'local'>();
 
   /**
    * Switch toggle for Engine Mode:
@@ -121,12 +122,16 @@ export class GameStateService {
           headers: this.getAuthHeaders(),
         })
         .pipe(
-          tap((state) => this.gameState.set(state)),
+          tap((state) => {
+            this.sessionModes.set(sessionId, 'backend');
+            this.gameState.set(state);
+          }),
           catchError((err) => {
             console.warn(
               'Backend API unavailable, falling back to local browser engine:',
               err
             );
+            this.sessionModes.set(sessionId, 'local');
             const fallbackState = this.controller.startGame(sessionId);
             this.gameState.set(fallbackState);
             return of(fallbackState);
@@ -134,12 +139,13 @@ export class GameStateService {
           shareReplay(1)
         );
 
-      obs$.subscribe();
+      obs$.subscribe({ error: () => {} });
       return obs$;
     }
 
     // Completely in browser mode
     try {
+      this.sessionModes.set(sessionId, 'local');
       const state = this.controller.startGame(sessionId);
       this.gameState.set(state);
       return of(state);
@@ -160,7 +166,9 @@ export class GameStateService {
     card: Card,
     sessionId: string = 'default'
   ): Observable<GameViewDTO> {
-    if (this.useBackend()) {
+    const activeSessionMode = this.sessionModes.get(sessionId);
+
+    if (this.useBackend() && activeSessionMode !== 'local') {
       const obs$ = this.http
         .post<GameViewDTO>(
           `${this.apiUrl}/play?sessionId=${sessionId}`,
@@ -173,25 +181,35 @@ export class GameStateService {
         .pipe(
           tap((state) => this.gameState.set(state)),
           catchError((err) => {
+            // If this session started on the backend, never fall back to an uninitialized
+            // local controller (which would mask the error with a local "Session not found").
+            if (activeSessionMode === 'backend') {
+              return throwError(() => err);
+            }
+
             console.warn(
-              'Backend API error on playCard, falling back to local browser engine:',
+              'Backend API error on playCard, attempting local browser engine:',
               err
             );
-            const fallbackState = this.controller.playCard(sessionId, {
-              playerId,
-              card,
-            });
-            this.gameState.set(fallbackState);
-            return of(fallbackState);
+            try {
+              const fallbackState = this.controller.playCard(sessionId, {
+                playerId,
+                card,
+              });
+              this.gameState.set(fallbackState);
+              return of(fallbackState);
+            } catch {
+              return throwError(() => err);
+            }
           }),
           shareReplay(1)
         );
 
-      obs$.subscribe();
+      obs$.subscribe({ error: () => {} });
       return obs$;
     }
 
-    // Completely in browser mode
+    // Completely in browser mode (or session originally fell back to local engine)
     try {
       const state = this.controller.playCard(sessionId, { playerId, card });
       this.gameState.set(state);
@@ -209,7 +227,10 @@ export class GameStateService {
   abandonMatch(
     sessionId: string = 'default'
   ): Observable<{ success: boolean; message: string }> {
-    if (this.useBackend()) {
+    const activeSessionMode = this.sessionModes.get(sessionId);
+    this.sessionModes.delete(sessionId);
+
+    if (this.useBackend() && activeSessionMode !== 'local') {
       return this.http
         .post<{ success: boolean; message: string }>(
           `${this.apiUrl}/abandon?sessionId=${sessionId}`,

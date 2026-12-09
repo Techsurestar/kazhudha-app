@@ -752,6 +752,11 @@ describe('CardTableComponent', () => {
       expect(component.sessionId).toContain('session_');
     });
 
+    it('should initialize with a unique non-default sessionId on load', () => {
+      expect(component.sessionId).not.toBe('default');
+      expect(component.sessionId).toMatch(/^session_\d+_/);
+    });
+
     it('should show game result modal when runNextEvent finishes with gameOver true', async () => {
       const gameOverState: any = {
         sessionId: 'test',

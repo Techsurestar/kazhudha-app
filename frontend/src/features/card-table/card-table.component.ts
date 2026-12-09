@@ -74,7 +74,15 @@ export class CardTableComponent implements AfterViewInit {
   readonly TRICK_COMPLETION_PAUSE_MS = 1200;
 
   /** Session ID for the active game session */
-  sessionId = 'default';
+  sessionId = this.createSessionId();
+
+  private createSessionId(): string {
+    const rand =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().slice(0, 8)
+        : Math.random().toString(36).slice(2, 10);
+    return `session_${Date.now()}_${rand}`;
+  }
 
   /** Whether a 52-card deal animation is actively in progress */
   readonly isDealing = signal<boolean>(false);
@@ -477,7 +485,7 @@ export class CardTableComponent implements AfterViewInit {
     this.loadingText.set('Shuffling deck...');
 
     if (isFreshSession) {
-      this.sessionId = 'session_' + Date.now();
+      this.sessionId = this.createSessionId();
     }
 
     // Reset table state for new deal
@@ -672,7 +680,16 @@ export class CardTableComponent implements AfterViewInit {
       error: (err: any) => {
         console.error('Error playing card:', err);
         this.isReplaying.set(false);
-        this.showToast(err?.message || 'Invalid card play!');
+        const backendMessage = err?.error?.error || err?.message || 'Invalid card play!';
+        if (
+          typeof backendMessage === 'string' &&
+          backendMessage.toLowerCase().includes('session not found')
+        ) {
+          this.showToast('Session expired — starting a new table...', 2000);
+          void this.startNewGameDeal(true);
+          return;
+        }
+        this.showToast(backendMessage);
         // Restore hand from current backend state
         const current = this.gameState();
         if (current) {

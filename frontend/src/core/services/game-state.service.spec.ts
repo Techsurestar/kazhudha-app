@@ -121,4 +121,79 @@ describe('GameStateService', () => {
     expect(emittedView.humanHand.length).toBeGreaterThan(0);
     expect(service.gameState()).toBe(emittedView);
   });
+
+  it('should keep subsequent playCard and abandonMatch calls in local engine after startGame fallback', () => {
+    service.setUseBackend(true);
+
+    let startView: any = null;
+    service.startGame('session-guest-fallback').subscribe((v) => {
+      startView = v;
+    });
+
+    const startReq = httpMock.expectOne((r) => r.url.includes('/api/game/start'));
+    startReq.error(new ProgressEvent('Network error'));
+
+    expect(startView).toBeDefined();
+    const cardToPlay =
+      (startView.activeRoundSuit &&
+        startView.humanHand.find((c: any) => c.suit === startView.activeRoundSuit)) ||
+      startView.humanHand[0];
+
+    let nextView: any = null;
+    service.playCard('human', cardToPlay, 'session-guest-fallback').subscribe((v) => {
+      nextView = v;
+    });
+
+    // Must NOT call backend /play when session is running locally
+    httpMock.expectNone((r) => r.url.includes('/api/game/play'));
+    expect(nextView).toBeDefined();
+
+    let abandonResult: any = null;
+    service.abandonMatch('session-guest-fallback').subscribe((res) => {
+      abandonResult = res;
+    });
+    httpMock.expectNone((r) => r.url.includes('/api/game/abandon'));
+    expect(abandonResult).toEqual({
+      success: true,
+      message: 'Match abandoned locally',
+    });
+  });
+
+  it('should surface backend error on playCard when startGame succeeded on backend instead of masking via local controller', () => {
+    service.setUseBackend(true);
+
+    service.startGame('session-backend-err').subscribe();
+    const startReq = httpMock.expectOne((r) => r.url.includes('/api/game/start'));
+    startReq.flush({
+      tablePile: [],
+      activeRoundSuit: null,
+      currentTurnPlayerId: 'human',
+      humanHand: [{ suit: 'SPADES', rank: 'ACE' }],
+      otherPlayers: [],
+      gameOver: false,
+      kazhudhaPlayerId: null,
+      events: [],
+      hands: [],
+      tournamentOver: false,
+    });
+
+    let capturedError: any = null;
+    service
+      .playCard('human', { suit: 'SPADES', rank: 'ACE' }, 'session-backend-err')
+      .subscribe({
+        error: (err) => {
+          capturedError = err;
+        },
+      });
+
+    const playReq = httpMock.expectOne((r) => r.url.includes('/api/game/play'));
+    playReq.flush(
+      { error: 'Must follow lead suit' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+
+    expect(capturedError).toBeTruthy();
+    expect(capturedError.status).toBe(400);
+    expect(capturedError.error).toEqual({ error: 'Must follow lead suit' });
+  });
 });
