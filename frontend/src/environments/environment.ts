@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://kazhudha-backend.onrender.com/api/game',
+  apiUrl: 'https://api.kazhudhaclub.com/api/game',
   useBackendApi: true,
   supabase: {
     url: 'https://ishkzwbedjcwbkctpgjx.supabase.co',
